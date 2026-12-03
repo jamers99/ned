@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ageText, duration, endAfter, hour, minute, monthsOld } from './time.ts';
+import { ageText, duration, endAfter, hour, minute, monthsOld, startBefore } from './time.ts';
 
 const at = (dayOfMonth: number, h: number, m = 0) => new Date(2026, 9, dayOfMonth, h, m).getTime();
 
@@ -35,5 +35,17 @@ describe('age', () => {
     expect(ageText(born, new Date(2026, 10, 27).getTime())).toBe('8 months');
     expect(ageText(born, new Date(2026, 10, 16).getTime())).toBe('7 months');
     expect(monthsOld(born, new Date(2027, 2, 17).getTime())).toBe(12);
+  });
+});
+
+describe('startBefore', () => {
+  const now = at(18, 13);
+
+  it('puts a time later than now on yesterday', () => {
+    expect(startBefore(now, at(18, 13, 30))).toBe(at(17, 13, 30));
+  });
+
+  it('brings a time that flipped to yesterday back to today once it is earlier than now', () => {
+    expect(startBefore(now, at(17, 12, 45))).toBe(at(18, 12, 45));
   });
 });

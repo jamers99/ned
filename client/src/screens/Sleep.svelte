@@ -12,7 +12,7 @@
     askStillAsleep, latestRunning, napNumber, timeAsleep, typicalNapRange, wakingsDuring, wakingStart
   } from '../lib/sleep.ts';
   import { clock, stillAsleep } from '../lib/state.svelte.ts';
-  import { clock as clockTime, clockShort, day, duration, endAfter, minute, stopwatch } from '../lib/time.ts';
+  import { clock as clockTime, clockShort, startBefore, duration, endAfter, minute, stopwatch } from '../lib/time.ts';
 
   // A drawer like Feed: the Sleep button starts the sleep, and this follows it and ends it.
   // A nap is stop and start: Woke up ends it. A night has wakings in it, and ends with Up for the day.
@@ -75,7 +75,7 @@
     closeAll();
   }
 
-  const earlier = (start: number) => (start > Date.now() ? start - day : start);
+  const earlier = (start: number) => startBefore(Date.now(), start);
 
   let adding = $state(false);
 </script>
