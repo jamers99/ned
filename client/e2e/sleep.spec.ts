@@ -22,6 +22,14 @@ test.describe('a nap', () => {
     await expect(app.sleepButton).toContainText('Start nap');
   });
 
+  test('a start wheeled past now goes to yesterday, and comes back to today once it is earlier', async ({ app, page }) => {
+    await app.sleepButton.click();
+    await app.pickTime('Sleep start time', '13:30');
+    await expect(page.locator('.timer .big')).toHaveText(/^23h/); // yesterday, less last night's wakings
+    await app.pickTime('Sleep start time', '12:45');
+    await expect(page.locator('.timer .big')).toHaveText('15m');
+  });
+
   test('started by mistake is deleted with one tap, or after asking once it is older', async ({ app, page }) => {
     await app.sleepButton.click();
     await app.button('Delete').click();

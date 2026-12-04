@@ -8,7 +8,7 @@
   import { pop } from '../lib/motion.ts';
   import { close } from '../lib/nav.svelte.ts';
   import { clock, live } from '../lib/state.svelte.ts';
-  import { clock as clockTime, day } from '../lib/time.ts';
+  import { clock as clockTime, startBefore } from '../lib/time.ts';
 
   const known = live(() => db.foods.toArray(), [] as Food[]);
   const foods = $derived(known.value.filter(f => !f.Deleted).sort((a, b) => (b.LastUsedAt ?? 0) - (a.LastUsedAt ?? 0)));
@@ -146,7 +146,7 @@
   </section>
 
   <div class="when">
-    <TimeInput class="pill" value={at} onchange={t => (picked = t > Date.now() ? t - day : t)} label="Solids time">
+    <TimeInput class="pill" value={at} onchange={t => (picked = startBefore(Date.now(), t))} label="Solids time">
       At {clockTime(at)}
     </TimeInput>
   </div>

@@ -92,6 +92,15 @@ export function endAfter(start: number, picked: number): number {
   return end < start ? addDays(end, 1) : end;
 }
 
+/**
+ * A start picked on a time wheel: the last moment at or before `limit` showing that clock time. Taken from `limit`'s
+ * day, not the old value's, so a time that went past `limit` and flipped to yesterday comes back once it is earlier.
+ */
+export function startBefore(limit: number, picked: number): number {
+  const start = withTimeInput(limit, toTimeInput(picked));
+  return start > limit ? addDays(start, -1) : start;
+}
+
 /** "2026-10-09" for an <input type="date">. */
 export function toDateInput(ms: number): string {
   const d = new Date(ms);

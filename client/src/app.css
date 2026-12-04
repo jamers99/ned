@@ -311,3 +311,14 @@ button:disabled {
   background: var(--surface);
   color: var(--on-moss);
 }
+
+/* Holds the keyboard up while a sheet with a text field opens (holdKeyboard in nav). 16px so iOS doesn't zoom. */
+.keyboard-stand-in {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  font-size: 16px;
+}
