@@ -4,7 +4,7 @@
   import TodayStrip from '../components/TodayStrip.svelte';
   import type { BabyEvent } from '../lib/db.ts';
   import { startRunning } from '../lib/actions.ts';
-  import { nursedSeconds } from '../lib/describe.ts';
+  import { diaperText, nursedSeconds } from '../lib/describe.ts';
   import { appear } from '../lib/motion.ts';
   import { open } from '../lib/nav.svelte.ts';
   import {
@@ -16,7 +16,7 @@
   import { clockShort, clock as clockTime, duration, longDate, minute, stopwatch } from '../lib/time.ts';
 
   // Sleep and feeds weigh the same here: two big buttons, each opening its drawer and showing when it's running.
-  let { events, targets }: { events: BabyEvent[]; targets: SleepTargets } = $props();
+  let { events, targets, trackDiapers }: { events: BabyEvent[]; targets: SleepTargets; trackDiapers: boolean } = $props();
 
   const now = $derived(clock.now);
   const sleeping = $derived(latestRunning(events, 'Sleep'));
@@ -37,6 +37,7 @@
   // The last feed and the last solids, timed from when they started, like the gap between feeds is usually counted.
   const lastFeed = $derived(events.filter(e => e.Type === 'Feed' && e.End != null).at(-1));
   const lastSolids = $derived(events.filter(e => e.Type === 'Solids').at(-1));
+  const lastDiaper = $derived(events.filter(e => e.Type === 'Diaper').at(-1));
   const ago = (at: number) => (now - at < minute ? 'just now' : `${duration(now - at)} ago`);
 
   // A quiet cloud beside Settings that only stands out when the other phone may be missing something.
@@ -150,17 +151,31 @@
     </button>
   </div>
 
-  <!-- Solids says when she last ate. A note is rare, so it gets a small square beside it. -->
-  <div class="more">
-    <button class="card solids" onclick={() => open({ kind: 'solids' })}>
+  <!-- Solids says when she last ate, and Diaper (if tracked) when she was last changed. A note is rare, so it
+       gets a small square beside them. -->
+  <div class="more" class:compact={trackDiapers}>
+    <button class="card log solids" onclick={() => open({ kind: 'solids' })}>
       <Icon name="bowl" stroke="var(--terra-text)" />
-      <span class="solids-text">
-        <span class="solids-label">Solids</span>
+      <span class="log-text">
+        <span class="log-label">Solids</span>
         {#if lastSolids}
-          <span class="solids-meta">Ate {ago(lastSolids.Start)}{lastSolids.Foods.length ? ` · ${lastSolids.Foods.join(', ')}` : ''}</span>
+          <span class="log-meta">Ate {ago(lastSolids.Start)}{lastSolids.Foods.length ? ` · ${lastSolids.Foods.join(', ')}` : ''}</span>
         {/if}
       </span>
     </button>
+    {#if trackDiapers}
+      <button class="card log diaper" onclick={() => open({ kind: 'diaper' })}>
+        <Icon name="diaper" stroke="var(--muted)" />
+        <span class="log-text">
+          <span class="log-label">Diaper</span>
+          {#if lastDiaper}
+            <span class="log-meta">
+              {lastDiaper.DiaperKind ? `${diaperText[lastDiaper.DiaperKind]} · ${ago(lastDiaper.Start)}` : `Changed ${ago(lastDiaper.Start)}`}
+            </span>
+          {/if}
+        </span>
+      </button>
+    {/if}
     <button class="card note" aria-label="Note" onclick={() => open({ kind: 'note' })}>
       <Icon name="pencil" stroke="var(--terra-text)" />
     </button>
@@ -392,7 +407,7 @@
     gap: 10px;
   }
 
-  .solids {
+  .log {
     flex: 1;
     min-width: 0;
     min-height: 64px;
@@ -412,12 +427,12 @@
     justify-content: center;
   }
 
-  .solids:active,
+  .log:active,
   .note:active {
     transform: scale(0.97);
   }
 
-  .solids-text {
+  .log-text {
     flex: 1;
     min-width: 0;
     display: flex;
@@ -425,17 +440,37 @@
     gap: 1px;
   }
 
-  .solids-label {
+  .log-label {
     font-size: 15px;
     font-weight: 800;
   }
 
-  .solids-meta {
+  .log-meta {
     font-size: 13px;
     font-weight: 700;
     color: var(--muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* With diapers, two cards share the row: the icon sits above the text, which gets two lines. */
+  .compact .log {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 12px 14px;
+  }
+
+  .compact .log-text {
+    align-self: stretch;
+  }
+
+  .compact .log-meta {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
   }
 </style>

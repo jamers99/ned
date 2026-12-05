@@ -8,13 +8,13 @@ import { mapRows, parseCsv } from './nara.ts';
 
 const sample = await readFile(new URL('./fixtures/export_narababy_sample.csv', import.meta.url), 'utf8');
 
-test('maps each Nara type and skips the ones Ned does not track', async () => {
+test('maps each Nara type', async () => {
   const imported = await mapRows(parseCsv(sample));
 
-  assert.deepEqual(imported.counts, { Breastfeed: 1, 'Bottle Feed': 1, 'Solid Feed': 1, Sleep: 2, Growth: 1 });
-  assert.deepEqual(imported.skipped, { Diaper: 1 });
+  assert.deepEqual(imported.counts, { Breastfeed: 1, 'Bottle Feed': 1, 'Solid Feed': 1, Sleep: 2, Growth: 1, Diaper: 1 });
+  assert.deepEqual(imported.skipped, {});
 
-  const [nursing, bottle, solids, night, nap] = imported.events;
+  const [nursing, bottle, solids, night, nap, diaper] = imported.events;
   assert.equal(nursing.FeedKind, 'Nursing');
   assert.equal(nursing.StartSide, 'Left');
   assert.equal(nursing.LeftSeconds, 420);
@@ -30,6 +30,9 @@ test('maps each Nara type and skips the ones Ned does not track', async () => {
   assert.equal(night.IsNight, true);
   assert.equal(nap.IsNight, false);
   assert.equal(night.End! - night.Start!, (11 * 60 + 35) * 60_000);
+
+  assert.equal(diaper.Type, 'Diaper');
+  assert.equal(diaper.DiaperKind, 'Both');
 
   const [growth] = imported.growth;
   assert.equal(growth.WeightKg, 6.917);

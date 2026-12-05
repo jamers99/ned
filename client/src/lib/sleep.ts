@@ -186,6 +186,10 @@ export interface DayTimeline {
   napTotal: number;
   feedCount: number;
   nursingTotal: number;
+  /** Diapers changed, and how many were wet and dirty (one that was both counts as each). */
+  diaperCount: number;
+  wetCount: number;
+  dirtyCount: number;
 }
 
 /**
@@ -207,7 +211,10 @@ export function dayTimeline(events: BabyEvent[], dayStart: number, now: number):
     return night != null && shownOn(night) !== dayOf(night);
   };
   const own = events.filter(e => !e.Deleted && dayFor(e) === dayStart).sort(byStart);
-  const timeline: DayTimeline = { rows: [], sleepTotal: 0, napCount: 0, napTotal: 0, feedCount: 0, nursingTotal: 0 };
+  const timeline: DayTimeline = {
+    rows: [], sleepTotal: 0, napCount: 0, napTotal: 0, feedCount: 0, nursingTotal: 0, diaperCount: 0, wetCount: 0,
+    dirtyCount: 0
+  };
   const sleepRows: Extract<DayRow, { kind: 'sleep' }>[] = [];
   // The sleep an event happened in. A night wins if a nap overlaps it.
   const sleepRowAround = (e: BabyEvent) => sleepRows
@@ -244,6 +251,11 @@ export function dayTimeline(events: BabyEvent[], dayStart: number, now: number):
     if (event.Type === 'Feed' && !early(event)) {
       timeline.feedCount++;
       timeline.nursingTotal += (event.LeftSeconds + event.RightSeconds) * 1000;
+    }
+    if (event.Type === 'Diaper' && !early(event)) {
+      timeline.diaperCount++;
+      if (event.DiaperKind === 'Wet' || event.DiaperKind === 'Both') timeline.wetCount++;
+      if (event.DiaperKind === 'Dirty' || event.DiaperKind === 'Both') timeline.dirtyCount++;
     }
     const around = sleepRowAround(event);
     if (around) {

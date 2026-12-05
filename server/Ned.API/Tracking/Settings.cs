@@ -4,7 +4,7 @@ using Ned.API.Sync;
 namespace Ned.API.Tracking;
 
 /// <summary>
-/// Sleep targets shared by a family's phones. There is one row per family, and its <c>Guid</c> is the family's.
+/// The baby and their sleep plan, shared by a family's phones. There is one row per family, and its <c>Guid</c> is the family's.
 /// </summary>
 [ApiEntity]
 public partial class Settings : ISynced
@@ -35,6 +35,9 @@ public partial class Settings : ISynced
     [Property<DataTypes.Enum>("Baby's pronouns")]
     [DefaultValue(Pronouns.They)]
     public partial Pronouns BabyPronouns { get; set; }
+
+    [Property<DataTypes.Boolean>("Track diapers", Description = "Off by default; turns on the Diaper button.")]
+    public partial bool TrackDiapers { get; set; }
 
     [Property<DataTypes.Text>("Baby's birth date", Description = "A calendar date, YYYY-MM-DD. Empty until a parent fills it in.")]
     public partial string BabyBirthDate { get; set; }

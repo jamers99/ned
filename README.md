@@ -14,16 +14,17 @@ One goal: help the baby sleep well. It replaced the Nara Baby app for one family
 
 The screens:
 
-- **Now:** awake time against the next nap or bedtime window, big **Sleep** and **Feed** buttons, Solids and Note, and a 24-hour strip.
+- **Welcome:** a new log starts by asking for the baby's name and pronouns, bedtime and morning, and whether to track diapers.
+- **Now:** awake time against the next nap or bedtime window, big **Sleep** and **Feed** buttons, Solids and Note (and Diaper, if tracked), and a 24-hour strip.
 - **Sleep:** one tap starts it. A nap ends with **Woke up**; a night holds its wakings (feeds, how the baby settled) and ends with **Up for the day**.
 - **Feed:** a left/right nursing timer, or a bottle in oz. **Solids:** recent and preset foods, and how much.
 - **Day:** a day's sleeps, wake windows and feeds, each one tappable to edit or delete.
 - **Insights:** longest night stretch, bedtime, night wakings and the best last wake window. **Growth:** weight, length and head charts.
-- **Settings:** the baby's name and pronouns, wake windows and night range, the invite code, and **Export data** to CSV.
+- **Settings:** the baby's name and pronouns, diapers on or off, wake windows and night range, the invite code, and **Export data** to CSV.
 
 It looks like a cottage: warm linen, sage for sleep, terracotta for awake time and feeds, Fraunces and Nunito Sans. [Mockups](https://claude.ai/artifact/JxGTeQYmZo3M7Pds4MbMMz).
 
-**Not doing:** diapers, pumping, milestones, more than one baby, handoff notifications, native apps or app stores. **Maybe later:** an iPhone home-screen widget for the running timer, and start-time reminders.
+**Not doing:** pumping, milestones, more than one baby, handoff notifications, native apps or app stores. **Maybe later:** an iPhone home-screen widget for the running timer, and start-time reminders.
 
 ## Run it locally
 

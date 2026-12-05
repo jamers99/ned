@@ -23,10 +23,10 @@ What Ned is, how to run it and how it deploys are in [README.md](README.md). Thi
 
 Server entities and Dexie tables have the same shape (fields in `client/src/lib/db.ts`). Every row: `Guid` (**made on the phone**), `ModifiedAt` (**stamped by the server** on every save), `Deleted` (not `IsDeleted`, which collides with Core), `LoggedBy` (parent's user name; "Nara" for imports), `Family` (**stamped by the server** on create; phones never send or read it). Times are UTC instants, shown in the device's zone; on the phone they are epoch ms and rows carry a `dirty` edit stamp.
 
-- **Event** is one table for Sleep, NightWaking, Feed, Solids and Note. `End = null` means a timer is running.
+- **Event** is one table for Sleep, NightWaking, Feed, Solids, Note and Diaper. `End = null` means a timer is running.
 - **A night is one Sleep** (`IsNight`) from bedtime to morning; NightWakings overlap it and must stay inside it (`updateSleep` and `deleteEvent` keep them there). Night sleep = its length − wakings. `IsNight` is set when the sleep starts, from Settings' night range, and changes only in the Day view's edit sheet.
 - **Food** is upserted on the phone when a Solids event is saved. Its `Guid` is a UUIDv5 of the lower-cased name in the family's Guid, so both phones adding "Mango" offline write the same row. `Foods` on an event is a string[] on the phone, one name per line on the server.
-- **Settings** is one row per family, `Guid` = the family's. A new field needs a Core `PropertyAdded` upgrade that also stamps `ModifiedAt`, so phones pull it.
+- **Settings** is one row per family, `Guid` = the family's. `TrackDiapers` (off by default) is the only switch: diapers show nowhere until it's on. A new field needs a Core `PropertyAdded` upgrade that also stamps `ModifiedAt`, so phones pull it.
 - **Family/Member** aren't synced: a phone reads its family once (`GET /api/Family`) after signing in. The first family's Guid is `firstFamily` in `client/src/lib/ids.ts` (its foods kept their Guids).
 
 ## Sync
@@ -50,6 +50,7 @@ Core's built-in login (`POST /api/auth/signin`, `/api/auth/refresh`), not its OA
 - Sign-up is `POST /api/signup` (`Families/SignUpController.cs`): a new family, or a membership with an invite code. Then the phone signs in as usual.
 - When refresh fails the app keeps working offline and shows "Sign in to sync". Signing in never touches local data. Signing out clears tokens only (keeping the family the rows are keyed to) and asks before clearing local data.
 - Guest mode (`guest` meta flag) syncs nothing until the parent signs in from Settings.
+- Starting a new log (Create account without an invite code, or Try it) opens the Welcome screen first (`welcome` meta flag); signing in or joining a partner's log skips it.
 
 ## MCP
 

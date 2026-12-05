@@ -6,7 +6,7 @@ namespace Ned.API.Tracking;
 
 [ApiEntity]
 [Index(nameof(ModifiedAt))]
-[Description("Anything time-based: a sleep, a night waking, a feed, solids, or a note.")]
+[Description("Anything time-based: a sleep, a night waking, a feed, solids, a diaper, or a note.")]
 public partial class Event : ISynced
 {
     [Property<DataTypes.Enum>("Type")]
@@ -61,6 +61,9 @@ public partial class Event : ISynced
     [Property<DataTypes.Enum>("How much")]
     public partial SolidAmount? SolidAmount { get; set; }
 
+    [Property<DataTypes.Enum>("Diaper", Description = "Diaper only: wet, dirty, or both.")]
+    public partial DiaperKind? DiaperKind { get; set; }
+
     [Property<DataTypes.MultilineText>("Note")]
     public partial string Text { get; set; }
 }
@@ -71,7 +74,8 @@ public enum EventType
     NightWaking,
     Feed,
     Solids,
-    Note
+    Note,
+    Diaper
 }
 
 public enum SleepLocation
@@ -120,4 +124,11 @@ public enum SolidAmount
     Taste,
     Some,
     All
+}
+
+public enum DiaperKind
+{
+    Wet,
+    Dirty,
+    Both
 }

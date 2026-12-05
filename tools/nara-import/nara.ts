@@ -1,5 +1,5 @@
 // Maps a Nara Baby CSV export to Ned rows. Pure functions, so they can be tested without a server.
-import type { BabyEvent, Food, Growth, SolidAmount } from '../../client/src/lib/db.ts';
+import type { BabyEvent, DiaperKind, Food, Growth, SolidAmount } from '../../client/src/lib/db.ts';
 import { firstFamily, foodGuid, uuidV5 } from '../../client/src/lib/ids.ts';
 import { presetCategory } from '../../client/src/lib/foods.ts';
 import { defaultTargets, isNightTime } from '../../client/src/lib/sleep.ts';
@@ -67,6 +67,7 @@ const columns = {
   volumeUnit: '[Bottle Feed] Volume Unit',
   foods: '[Solid Feed] Food',
   sleepEnd: '[Sleep] End Date/time (Epoch)',
+  diaper: '[Diaper] Type',
   weight: '[Growth] Weight',
   weightUnit: '[Growth] Weight Unit',
   length: '[Growth] Height',
@@ -135,6 +136,10 @@ export async function mapRows(rows: CsvRow[], family = firstFamily): Promise<Imp
         result.events.push({ ...base, Type: 'Sleep', End: end, IsNight: isNightTime(start, defaultTargets) });
         break;
       }
+      case 'Diaper': {
+        result.events.push({ ...base, Type: 'Diaper', DiaperKind: diaperKind(get(row, 'diaper')), End: start });
+        break;
+      }
       case 'Growth': {
         result.growth.push({
           Guid: guid, MeasuredAt: start, LoggedBy: 'Nara', Deleted: false,
@@ -164,6 +169,14 @@ export async function mapRows(rows: CsvRow[], family = firstFamily): Promise<Imp
 function side(value: string): BabyEvent['StartSide'] {
   const plain = value.toLowerCase();
   return plain === 'left' ? 'Left' : plain === 'right' ? 'Right' : null;
+}
+
+/** "Wet", "Dirty", or "Dirty Wet" for both. */
+function diaperKind(value: string): DiaperKind | null {
+  const words = value.toLowerCase().split(/\s+/);
+  const wet = words.includes('wet');
+  const dirty = words.includes('dirty');
+  return wet && dirty ? 'Both' : wet ? 'Wet' : dirty ? 'Dirty' : null;
 }
 
 /** "amountKey=LITTLE" → Taste, "ALL" → All, any other amount → Some. */

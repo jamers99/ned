@@ -2,7 +2,7 @@ import Dexie, { type EntityTable, type Table } from 'dexie';
 
 // Rows mirror the server entities. Times are epoch milliseconds locally and ISO strings on the wire.
 
-export type EventType = 'Sleep' | 'NightWaking' | 'Feed' | 'Solids' | 'Note';
+export type EventType = 'Sleep' | 'NightWaking' | 'Feed' | 'Solids' | 'Note' | 'Diaper';
 export type SleepLocation = 'Crib' | 'Contact' | 'OnTheGo';
 export type SleepOnset = 'Own' | 'Fed' | 'Rocked' | 'Held';
 export type WakeMood = 'Happy' | 'Fussy' | 'Crying';
@@ -10,6 +10,7 @@ export type SettledBy = 'Feeding' | 'Soothing' | 'Own';
 export type FeedKind = 'Nursing' | 'Bottle';
 export type Side = 'Left' | 'Right';
 export type SolidAmount = 'Taste' | 'Some' | 'All';
+export type DiaperKind = 'Wet' | 'Dirty' | 'Both';
 export type FoodCategory = 'Fruit' | 'Veggies' | 'Protein' | 'Grains' | 'Other';
 export type Pronouns = 'She' | 'He' | 'They';
 
@@ -41,6 +42,7 @@ export interface BabyEvent extends Synced {
   BottleOz: number | null;
   Foods: string[];
   SolidAmount: SolidAmount | null;
+  DiaperKind: DiaperKind | null;
   Text: string;
 }
 
@@ -68,6 +70,8 @@ export interface Settings extends Synced {
   /** Missing until a parent sets them; the app then says "Baby" and they. */
   BabyName?: string;
   BabyPronouns?: Pronouns;
+  /** Off until a parent turns it on, at the welcome or in Settings. */
+  TrackDiapers?: boolean;
   /** A calendar date, "2026-03-17"; empty until a parent sets it. */
   BabyBirthDate?: string | null;
 }

@@ -24,20 +24,29 @@ export class SignInRequired extends Error {
 export async function loadUser() {
   status.user = (await getMeta<string>('user')) ?? '';
   status.guest = (await getMeta<boolean>('guest')) ?? false;
+  status.welcome = (await getMeta<boolean>('welcome')) ?? false;
   status.lastSyncedAt = (await getMeta<number>('lastSyncedAt')) ?? 0;
 }
 
-/** Uses the app without an account. Signing in later keeps everything logged so far and syncs it. */
+/** Uses the app without an account, starting a new log. Signing in later keeps everything and syncs it. */
 export async function skipSignIn() {
-  await setMeta('guest', true);
+  await db.meta.bulkPut([{ key: 'guest', value: true }, { key: 'welcome', value: true }]);
   status.guest = true;
+  status.welcome = true;
+}
+
+/** A new log opens the welcome first; it's kept in meta so closing the app doesn't skip it. */
+export async function finishWelcome() {
+  await db.meta.delete('welcome');
+  status.welcome = false;
 }
 
 /**
  * Makes an account and signs in as it. Without an invite code the account starts a new family; with the code
- * the other parent sees in Settings, it joins theirs. Returns an error message, or an empty string.
+ * the other parent sees in Settings, it joins theirs. A new family on a new phone (`firstRun`) gets the welcome.
+ * Returns an error message, or an empty string.
  */
-export async function signUp(username: string, password: string, inviteCode: string): Promise<string> {
+export async function signUp(username: string, password: string, inviteCode: string, firstRun: boolean): Promise<string> {
   let response: Response;
   try {
     response = await fetch('/api/signup', {
@@ -51,14 +60,14 @@ export async function signUp(username: string, password: string, inviteCode: str
   }
   if (response.status === 429) return 'Too many tries. Wait a while and try again.';
   if (!response.ok) return (await messageFrom(response)) || 'Could not create the account.';
-  return signIn(username, password);
+  return signIn(username, password, firstRun && !inviteCode.trim());
 }
 
 /**
  * Returns an error message, or an empty string when signed in. Signing in keeps what's on the phone; the
  * phone then moves its settings and foods to the family's Guids, before its first push.
  */
-export async function signIn(username: string, password: string): Promise<string> {
+export async function signIn(username: string, password: string, welcome = false): Promise<string> {
   let response: Response;
   try {
     response = await fetch('/api/auth/signin', {
@@ -76,6 +85,9 @@ export async function signIn(username: string, password: string): Promise<string
   useAccessToken(body.accessToken);
   await setMeta('refreshToken', body.refreshToken);
   await setMeta('user', body.username);
+  if (welcome) await setMeta('welcome', true);
+  // Together, so Now never shows before the welcome.
+  if (welcome) status.welcome = true;
   status.user = body.username;
   status.needsSignIn = false;
   return '';
@@ -96,6 +108,7 @@ export async function signOut(clearData: boolean) {
     await db.meta.put(family);
   status.user = '';
   status.guest = false;
+  status.welcome = false;
   status.needsSignIn = false;
 }
 

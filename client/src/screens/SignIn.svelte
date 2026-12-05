@@ -16,7 +16,9 @@
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     busy = true;
-    error = creating ? await signUp(username, password, inviteCode) : await signIn(username, password);
+    error = creating
+      ? await signUp(username, password, inviteCode, nav.overlay?.kind !== 'signin')
+      : await signIn(username, password);
     busy = false;
     if (error) return;
     if (nav.overlay?.kind === 'signin') close();
