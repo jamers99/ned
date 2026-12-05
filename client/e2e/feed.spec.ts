@@ -58,6 +58,22 @@ test('solids adds a new food and it shows on Now and in Recent', async ({ app, p
 
   await page.locator('button.solids').click();
   await expect(page.locator('.group', { hasText: 'Recent' })).toContainText('Kiwi');
+  await app.button('Other').click();
+  await expect(page.locator('.presets')).toContainText('Kiwi');
+  await app.button('Fruit').click();
+  await expect(page.locator('.presets')).not.toContainText('Kiwi');
+});
+
+test('holding a food moves it to another category', async ({ app, page }) => {
+  await page.locator('button.solids').click();
+  await app.button('Banana').first().dispatchEvent('pointerdown');
+  await expect(page.getByText('Move “Banana” to')).toBeVisible();
+  await app.button('Veggies').click();
+  await expect(page.locator('.presets')).toContainText('Banana');
+  await expect(app.button('Save')).toBeDisabled();
+
+  await app.button('Fruit').click();
+  await expect(page.locator('.presets')).not.toContainText('Banana');
 });
 
 test('picking a searched food clears the search and keeps it focused', async ({ app, page }) => {
@@ -77,9 +93,25 @@ test('picking a searched food clears the search and keeps it focused', async ({ 
 
 test('a note is saved from the square beside Solids', async ({ app, page }) => {
   await app.button('Note').click();
+  await expect(page.getByRole('textbox', { name: 'Note' })).toBeFocused();
   await page.getByRole('textbox', { name: 'Note' }).fill('First tooth!');
   await app.button('Save note').click();
 
   await app.button('Day').click();
   await expect(page.getByText('First tooth!')).toBeVisible();
+});
+
+test('a note offers past notes to finish it', async ({ app, page }) => {
+  const note = page.getByRole('textbox', { name: 'Note' });
+  await app.button('Note').click();
+  await note.fill('Tylenol 2.5ml');
+  await app.button('Save note').click();
+
+  await app.button('Note').click();
+  await expect(app.button('Tylenol 2.5ml')).toBeVisible();
+  await note.fill('ty');
+  await app.button('Tylenol 2.5ml').click();
+  await expect(note).toHaveValue('Tylenol 2.5ml');
+  await expect(note).toBeFocused();
+  await expect(app.button('Tylenol 2.5ml')).toBeHidden();
 });

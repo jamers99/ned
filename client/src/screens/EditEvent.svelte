@@ -10,7 +10,7 @@
   import { close, nav } from '../lib/nav.svelte.ts';
   import { dayOf, wakingsDuring } from '../lib/sleep.ts';
   import { clock, live } from '../lib/state.svelte.ts';
-  import { clock as clockTime, clockRange, day, endAfter, mediumDate, startOfDay } from '../lib/time.ts';
+  import { clock as clockTime, clockRange, startBefore, endAfter, mediumDate, startOfDay } from '../lib/time.ts';
 
   let { guid }: { guid: string } = $props();
 
@@ -43,7 +43,7 @@
   function setStart(start: number) {
     if (!e) return;
     // A sleep or waking keeps its end, so its start lands before it. A feed, solids or note moves whole.
-    if (e.Type === 'Sleep' || e.Type === 'NightWaking') setTimes({ Start: start > (e.End ?? Date.now()) ? start - day : start });
+    if (e.Type === 'Sleep' || e.Type === 'NightWaking') setTimes({ Start: startBefore(e.End ?? Date.now(), start) });
     else moveTo(start);
   }
 

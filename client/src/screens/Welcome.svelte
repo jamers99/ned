@@ -3,11 +3,12 @@
   import { updateSettings } from '../lib/actions.ts';
   import type { Pronouns } from '../lib/db.ts';
   import { defaultTargets } from '../lib/sleep.ts';
-  import { atMinuteOfDay, clock } from '../lib/time.ts';
+  import { atMinuteOfDay, clock, toDateInput } from '../lib/time.ts';
   import { finishWelcome } from '../lib/welcome.ts';
 
   // A new log's first screen: a few things Ned can't guess. Each one is in Settings later, so nothing is required.
   let name = $state('');
+  let born = $state('');
   let pronouns = $state<Pronouns>('They');
   let nightStart = $state(defaultTargets.NightStartMinutes);
   let nightEnd = $state(defaultTargets.NightEndMinutes);
@@ -19,7 +20,7 @@
 
   async function start() {
     await updateSettings({
-      BabyName: name.trim(), BabyPronouns: pronouns, NightStartMinutes: nightStart, NightEndMinutes: nightEnd,
+      BabyName: name.trim(), BabyBirthDate: born, BabyPronouns: pronouns, NightStartMinutes: nightStart, NightEndMinutes: nightEnd,
       TrackDiapers: diapers
     });
     await finishWelcome();
@@ -49,6 +50,10 @@
         <span>Name</span>
         <input bind:value={name} placeholder="Baby" autocapitalize="words" autocomplete="off" enterkeyhint="done"
           onkeydown={e => e.key === 'Enter' && e.currentTarget.blur()} />
+      </label>
+      <label class="name">
+        <span>Born</span>
+        <input type="date" bind:value={born} max={toDateInput(Date.now())} />
       </label>
       <div class="chips" role="group" aria-label="Pronouns">
         {#each pronounChoices as [value, text] (value)}

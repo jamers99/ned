@@ -22,6 +22,14 @@ test.describe('a nap', () => {
     await expect(app.sleepButton).toContainText('Start nap');
   });
 
+  test('a start wheeled past now goes to yesterday, and comes back to today once it is earlier', async ({ app, page }) => {
+    await app.sleepButton.click();
+    await app.pickTime('Sleep start time', '13:30');
+    await expect(page.locator('.timer .big')).toHaveText(/^23h/); // yesterday, less last night's wakings
+    await app.pickTime('Sleep start time', '12:45');
+    await expect(page.locator('.timer .big')).toHaveText('15m');
+  });
+
   test('started by mistake is deleted with one tap, or after asking once it is older', async ({ app, page }) => {
     await app.sleepButton.click();
     await app.button('Delete').click();
@@ -91,6 +99,20 @@ test.describe('a night', () => {
 
     await app.button('Up for the day').click();
     await expect(page.getByText('Night saved')).toBeVisible();
+  });
+
+  test("a waking moved before bedtime stays in the night, and She's awake works again after it", async ({ app, page }) => {
+    await app.sleepButton.click();
+    await app.wait(180);
+    await app.button("She's awake").click();
+    await app.pickTime('Woke at', '20:30');
+    await expect(page.getByText('Woke 9:00 PM · change')).toBeVisible();
+
+    await app.button('Soothing').click();
+    await expect(app.drawer).toContainText('1 waking so far');
+    await app.wait(30);
+    await app.button("She's awake").click();
+    await expect(page.getByText('Waking 2 · awake for')).toBeVisible();
   });
 
   test('up for the day during a waking ends the night when she woke, and leaves no stray waking', async ({ app, page }) => {

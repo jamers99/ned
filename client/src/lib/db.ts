@@ -72,6 +72,8 @@ export interface Settings extends Synced {
   BabyPronouns?: Pronouns;
   /** Off until a parent turns it on, at the welcome or in Settings. */
   TrackDiapers?: boolean;
+  /** A calendar date, "2026-03-17"; empty until a parent sets it. */
+  BabyBirthDate?: string | null;
 }
 
 export interface Meta {

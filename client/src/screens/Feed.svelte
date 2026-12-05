@@ -9,7 +9,7 @@
   import { keepScreenOn } from '../lib/screen.ts';
   import { latestRunning } from '../lib/sleep.ts';
   import { clock } from '../lib/state.svelte.ts';
-  import { clock as clockTime, clockShort, day, duration, stopwatch } from '../lib/time.ts';
+  import { clock as clockTime, clockShort, startBefore, duration, stopwatch } from '../lib/time.ts';
 
   let { events }: { events: BabyEvent[] } = $props();
 
@@ -48,7 +48,7 @@
   let adjusting = $state(false);
 
   function setStart(start: number) {
-    if (feed) void updateEvent(feed.Guid, { Start: start > Date.now() ? start - day : start });
+    if (feed) void updateEvent(feed.Guid, { Start: startBefore(Date.now(), start) });
   }
 
   function save() {
@@ -114,7 +114,7 @@
       </div>
     </section>
     <div class="adjust">
-      <TimeInput class="pill" value={bottleTime} onchange={t => (bottleTime = t > Date.now() ? t - day : t)}
+      <TimeInput class="pill" value={bottleTime} onchange={t => (bottleTime = startBefore(Date.now(), t))}
         label="Bottle time">
         At {clockTime(bottleTime)}
       </TimeInput>

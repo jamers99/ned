@@ -92,6 +92,15 @@ export function endAfter(start: number, picked: number): number {
   return end < start ? addDays(end, 1) : end;
 }
 
+/**
+ * A start picked on a time wheel: the last moment at or before `limit` showing that clock time. Taken from `limit`'s
+ * day, not the old value's, so a time that went past `limit` and flipped to yesterday comes back once it is earlier.
+ */
+export function startBefore(limit: number, picked: number): number {
+  const start = withTimeInput(limit, toTimeInput(picked));
+  return start > limit ? addDays(start, -1) : start;
+}
+
 /** "2026-10-09" for an <input type="date">. */
 export function toDateInput(ms: number): string {
   const d = new Date(ms);
@@ -104,6 +113,21 @@ export function withDateInput(ms: number, value: string): number {
   const date = new Date(ms);
   date.setFullYear(y, m - 1, d);
   return date.getTime();
+}
+
+/** Whole calendar months from `born` to `now`. */
+export function monthsOld(born: number, now: number): number {
+  const b = new Date(born);
+  const n = new Date(now);
+  return (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth() - (n.getDate() < b.getDate() ? 1 : 0);
+}
+
+/** "3 weeks" for the first two months, then "8 months". */
+export function ageText(born: number, now: number): string {
+  const months = monthsOld(born, now);
+  const count = months < 2 ? Math.floor((now - born) / (7 * day)) : months;
+  const unit = months < 2 ? 'week' : 'month';
+  return `${count} ${unit}${count === 1 ? '' : 's'}`;
 }
 
 export function fromDateInput(value: string): number {

@@ -1,5 +1,5 @@
 import type { BabyEvent, Settings } from './db.ts';
-import { addDays, atMinuteOfDay, day, duration, endAfter, hour, minute, minuteOfDay, startOfDay } from './time.ts';
+import { addDays, atMinuteOfDay, day, startBefore, duration, endAfter, hour, minute, minuteOfDay, startOfDay } from './time.ts';
 
 export type SleepTargets = Pick<Settings, 'NapsPerDay' | 'NapWakeWindowMinutes' | 'BedtimeWakeWindowMinutes'
   | 'NightStartMinutes' | 'NightEndMinutes'>;
@@ -48,6 +48,14 @@ export function wakingsDuring(sleep: BabyEvent, events: BabyEvent[]): BabyEvent[
   return events
     .filter(e => e.Type === 'NightWaking' && !e.Deleted && e.Start >= sleep.Start && e.Start < end)
     .sort(byStart);
+}
+
+/**
+ * A running waking's start from a time picked on the wheel: earlier today if the time hasn't come yet, and kept
+ * inside its night, so the drawer keeps showing it (and it can be ended).
+ */
+export function wakingStart(sleep: BabyEvent, picked: number, now: number): number {
+  return Math.min(now, Math.max(sleep.Start, startBefore(now, picked)));
 }
 
 /** Time asleep: a night's span minus the time she was awake during it. */

@@ -1,4 +1,4 @@
-import { type App, at, test } from './fixtures.ts';
+import { type App, at, expect, test } from './fixtures.ts';
 
 // Not checks: a picture of every screen, in day and night colors, saved to e2e/screens/ to look over.
 // `npm run e2e:screens`.
@@ -41,11 +41,19 @@ test('day colors', async ({ app, page }) => {
   await app.button('Banana').first().click();
   await app.button('Some').click();
   await shot('solids');
+  await app.button('Oatmeal').first().dispatchEvent('pointerdown');
+  await expect(page.getByText('Move “Oatmeal” to')).toBeVisible();
+  await shot('solids-move');
   await app.button('Close').click();
 
+  const note = page.getByRole('textbox', { name: 'Note' });
   await app.button('Note').click();
-  await page.getByRole('textbox', { name: 'Note' }).fill('Rolled over twice');
+  await note.fill('Tylenol 2.5ml');
+  await app.button('Save note').click();
+  await app.button('Note').click();
+  await note.fill('Ty');
   await shot('note');
+  await app.button('Tylenol 2.5ml').click();
   await app.button('Save note').click();
 
   await app.button('Day').click();
@@ -62,6 +70,9 @@ test('day colors', async ({ app, page }) => {
 
   await app.button('Insights').click();
   await shot('insights');
+  await page.locator('.stat', { hasText: 'Feeds a day' }).click();
+  await shot('insight-feeds');
+  await app.button('Got it').click();
   await app.button('Growth').click();
   await shot('growth');
   await app.button('Close').click();
@@ -87,6 +98,12 @@ test.describe(() => {
     await app.sleepButton.click();
     await app.wait(120);
     await shot('sleep-night');
+    await app.button('Close').click();
+
+    await page.locator('button.solids').click();
+    await app.button('Oatmeal').first().dispatchEvent('pointerdown');
+    await expect(page.getByText('Move “Oatmeal” to')).toBeVisible();
+    await shot('solids-move');
     await app.button('Close').click();
     await shot('now-asleep');
 
@@ -115,6 +132,8 @@ test.describe(() => {
     await app.done();
     await app.button('Insights').click();
     await shot('insights');
+    await page.locator('.chart', { hasText: 'Night wakings' }).click();
+    await shot('insight-wakings');
   });
 });
 

@@ -7,7 +7,7 @@
   import { close } from '../lib/nav.svelte.ts';
   import { napNumber, nextSleep, timeAsleep, wakingsDuring, type SleepTargets } from '../lib/sleep.ts';
   import { clock } from '../lib/state.svelte.ts';
-  import { clock as clockTime, clockShort, day, duration, endAfter, minute } from '../lib/time.ts';
+  import { clock as clockTime, clockShort, startBefore, duration, endAfter, minute } from '../lib/time.ts';
 
   let { guid, events, targets }: { guid: string; events: BabyEvent[]; targets: SleepTargets } = $props();
 
@@ -17,7 +17,7 @@
 
   function setStart(start: number) {
     if (!sleep?.End) return;
-    void updateSleep(guid, { Start: start > sleep.End ? start - day : start });
+    void updateSleep(guid, { Start: startBefore(sleep.End, start) });
   }
 
   function setEnd(end: number) {
