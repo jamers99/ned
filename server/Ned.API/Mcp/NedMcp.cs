@@ -16,8 +16,8 @@ public static class NedMcp
     /// </summary>
     const string AppInstructions = """
         ## Ned
-        A baby tracker. Event.Type: Sleep, NightWaking, Feed, Solids, Note. A night is one Sleep (IsNight) from bedtime to morning; NightWakings overlap it, so night sleep = its length − wakings. End is empty while a timer runs. Times are UTC; read Settings for the night range and show local times.
-        Rows are never removed: skip Deleted=true, and delete by setting Deleted=true. Set IsNight on a Sleep starting in the night range. A Feed is Nursing (Left/RightSeconds) or Bottle (BottleOz). Foods: one name per line.
+        A baby tracker. Event.Type: Sleep, NightWaking, Feed, Solids, Note, Diaper. A night is one Sleep (IsNight) from bedtime to morning; NightWakings overlap it, so night sleep = its length − wakings. End is empty while a timer runs. Times are UTC; read Settings for the night range and show local times.
+        Rows are never removed: skip Deleted=true, and delete by setting Deleted=true. Set IsNight on a Sleep starting in the night range. A Feed is Nursing (Left/RightSeconds) or Bottle (BottleOz). Foods: one name per line. A Diaper has DiaperKind Wet, Dirty or Both.
         """;
 
     /// <summary>

@@ -6,7 +6,7 @@
   import TimeInput from '../components/TimeInput.svelte';
   import { deleteEvent, endFeed, startRunning, updateEvent, updateSleep } from '../lib/actions.ts';
   import type { BabyEvent, SettledBy, SleepLocation } from '../lib/db.ts';
-  import { locationText, nursedSeconds, onsetChoices } from '../lib/describe.ts';
+  import { diaperText, locationText, nursedSeconds, onsetChoices } from '../lib/describe.ts';
   import { closeAll, open } from '../lib/nav.svelte.ts';
   import {
     askStillAsleep, latestRunning, napNumber, timeAsleep, typicalNapRange, wakingsDuring
@@ -16,7 +16,7 @@
 
   // A drawer like Feed: the Sleep button starts the sleep, and this follows it and ends it.
   // A nap is stop and start: Woke up ends it. A night has wakings in it, and ends with Up for the day.
-  let { events }: { events: BabyEvent[] } = $props();
+  let { events, trackDiapers }: { events: BabyEvent[]; trackDiapers: boolean } = $props();
 
   const now = $derived(clock.now);
   const sleep = $derived(latestRunning(events, 'Sleep'));
@@ -31,7 +31,9 @@
   const during = $derived(waking ? events.filter(e => e.Start >= waking.Start && e.Type !== 'NightWaking' && e.Type !== 'Sleep') : []);
   const feeding = $derived(during.find(e => e.Type === 'Feed' && e.End == null));
   const logged = $derived(during.filter(e => e.End != null).map(e =>
-    e.Type !== 'Feed' ? e.Type : e.FeedKind === 'Bottle' ? `${e.BottleOz ?? 0} oz bottle` : `Nursed ${duration(nursedSeconds(e, now) * 1000)}`));
+    e.Type === 'Diaper' ? `${e.DiaperKind ? diaperText[e.DiaperKind] : 'Changed'} diaper`
+    : e.Type !== 'Feed' ? e.Type
+    : e.FeedKind === 'Bottle' ? `${e.BottleOz ?? 0} oz bottle` : `Nursed ${duration(nursedSeconds(e, now) * 1000)}`));
   const fed = $derived(feeding != null || during.some(e => e.Type === 'Feed'));
 
   const places = Object.entries(locationText) as [SleepLocation, string][];
@@ -97,8 +99,11 @@
     <button class="huge feed" onclick={() => open({ kind: 'feed', back: { kind: 'sleep' } })}>
       {feeding ? `Feeding · ${stopwatch(nursedSeconds(feeding, now) * 1000)}` : fed ? 'Feed again' : 'Feed'}
     </button>
-    <div class="row">
+    <div class="row" class:three={trackDiapers}>
       <button class="quiet" onclick={() => open({ kind: 'solids', back: { kind: 'sleep' } })}>Solids</button>
+      {#if trackDiapers}
+        <button class="quiet" onclick={() => open({ kind: 'diaper', back: { kind: 'sleep' } })}>Diaper</button>
+      {/if}
       <button class="quiet" onclick={() => open({ kind: 'note', back: { kind: 'sleep' } })}>Note</button>
     </div>
     {#if logged.length}<div class="dim small logged">{logged.join(' · ')}</div>{/if}
@@ -332,6 +337,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
+  }
+
+  .row.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .quiet {

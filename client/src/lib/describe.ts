@@ -1,5 +1,5 @@
 import { baby } from './baby.svelte.ts';
-import type { BabyEvent, SettledBy, Side, SleepLocation, SleepOnset, SolidAmount } from './db.ts';
+import type { BabyEvent, DiaperKind, SettledBy, Side, SleepLocation, SleepOnset, SolidAmount } from './db.ts';
 import { clock, duration } from './time.ts';
 
 export const locationText: Record<SleepLocation, string> = { Crib: 'Crib', Contact: 'Contact', OnTheGo: 'On the go' };
@@ -8,6 +8,7 @@ const onsetText = (onset: SleepOnset) =>
   ({ Own: `on ${baby.their} own`, Fed: 'fed to sleep', Rocked: 'rocked', Held: 'held' })[onset];
 export const settledText = (by: SettledBy) => ({ Feeding: 'feeding', Soothing: 'soothing', Own: `on ${baby.their} own` })[by];
 export const amountText: Record<SolidAmount, string> = { Taste: 'a taste', Some: 'some', All: 'all of it' };
+export const diaperText: Record<DiaperKind, string> = { Wet: 'Wet', Dirty: 'Dirty', Both: 'Wet and dirty' };
 
 // Chip labels, in the order the chips appear.
 export const onsetChoices = (): [SleepOnset, string][] =>
@@ -50,6 +51,8 @@ export function describe(e: BabyEvent, now: number): { label: string; meta: stri
     }
     case 'Note':
       return { label: 'Note', meta: e.Text, time };
+    case 'Diaper':
+      return { label: e.DiaperKind ? `Diaper · ${diaperText[e.DiaperKind].toLowerCase()}` : 'Diaper', meta: withNote(''), time };
     case 'Sleep':
       return { label: e.IsNight ? 'Night' : 'Nap', meta: withNote(sleepMeta(e, [])), time };
   }

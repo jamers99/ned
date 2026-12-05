@@ -96,6 +96,7 @@ export async function signOut(clearData: boolean) {
     await db.meta.put(family);
   status.user = '';
   status.guest = false;
+  status.welcome = false;
   status.needsSignIn = false;
 }
 

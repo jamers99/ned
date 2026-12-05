@@ -80,6 +80,19 @@
 
   <section class="card list">
     <div>
+      <div class="eyebrow">Diapers</div>
+      <p class="help">A Diaper button on Now, to log wet and dirty ones.</p>
+    </div>
+    <div class="chips" role="group" aria-label="Track diapers">
+      {#each [[true, 'On'], [false, 'Off']] as const as [on, text] (text)}
+        <button class="chip" class:on={(row.value?.TrackDiapers ?? false) === on}
+          aria-pressed={(row.value?.TrackDiapers ?? false) === on} onclick={() => updateSettings({ TrackDiapers: on })}>{text}</button>
+      {/each}
+    </div>
+  </section>
+
+  <section class="card list">
+    <div>
       <div class="eyebrow">{capital(baby.their)} sleep plan</div>
       <p class="help">Used to suggest when {baby.their} next nap or bedtime is.</p>
     </div>

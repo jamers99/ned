@@ -9,6 +9,7 @@ export type Overlay = (
   | { kind: 'feed' }
   | { kind: 'solids' }
   | { kind: 'note' }
+  | { kind: 'diaper' }
   | { kind: 'woke'; guid: string }
   | { kind: 'edit'; guid: string }
   | { kind: 'growth' }

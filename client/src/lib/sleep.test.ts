@@ -14,7 +14,7 @@ function event(fields: Partial<BabyEvent> & Pick<BabyEvent, 'Type' | 'Start'>): 
     Guid: `e${next++}`, ModifiedAt: '', Deleted: false, LoggedBy: 'John', dirty: 0, End: null, IsNight: false,
     SleepLocation: null, SleepOnset: null, WakeMood: null, SettledBy: null, FeedKind: null, LeftSeconds: 0,
     RightSeconds: 0, StartSide: null, ActiveSide: null, ActiveSince: null, BottleOz: null, Foods: [],
-    SolidAmount: null, Text: '', ...fields
+    SolidAmount: null, DiaperKind: null, Text: '', ...fields
   };
 }
 

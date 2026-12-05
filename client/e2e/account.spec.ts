@@ -26,4 +26,28 @@ test.describe('fresh install', () => {
     await page.getByRole('tab', { name: 'Sign in' }).click();
     await expect(page.getByText('Invite code')).toBeHidden();
   });
+
+  test('a new log starts with the welcome, which fills in Settings', async ({ app, page }) => {
+    await app.button('Try it without an account').click();
+    await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
+    await page.getByPlaceholder('Baby').fill('Ollie');
+    await app.button('He / him').click();
+    await app.button('Bedtime earlier').click();
+    await app.button('Bedtime earlier').click();
+    await app.button('Track diapers').click();
+    await app.button('Start').click();
+
+    await expect(page.getByText('Ollie', { exact: true })).toBeVisible();
+    await expect(page.locator('button.diaper')).toBeVisible();
+    await app.button('Settings').click();
+    await expect(page.getByPlaceholder('Baby')).toHaveValue('Ollie');
+    await expect(page.locator('.setting', { hasText: 'Bedtime' })).toContainText('7:30 PM');
+    await expect(page.getByRole('group', { name: 'Track diapers' }).getByRole('button', { name: 'On' }))
+      .toHaveAttribute('aria-pressed', 'true');
+
+    // Once is enough: opening the app again goes straight to Now.
+    await page.reload();
+    await expect(page.getByText('Ollie', { exact: true })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Welcome' })).toBeHidden();
+  });
 });

@@ -8,6 +8,7 @@
   import { clock, live, status } from './lib/state.svelte.ts';
   import { day } from './lib/time.ts';
   import Day from './screens/Day.svelte';
+  import DiaperSheet from './screens/DiaperSheet.svelte';
   import EditEvent from './screens/EditEvent.svelte';
   import Feed from './screens/Feed.svelte';
   import Growth from './screens/Growth.svelte';
@@ -16,6 +17,7 @@
   import Now from './screens/Now.svelte';
   import Settings from './screens/Settings.svelte';
   import SignIn from './screens/SignIn.svelte';
+  import Welcome from './screens/Welcome.svelte';
   import Sleep from './screens/Sleep.svelte';
   import Solids from './screens/Solids.svelte';
   import WakeWindowSheet from './screens/WakeWindowSheet.svelte';
@@ -29,6 +31,7 @@
   const events = $derived((recent.value ?? []).filter(e => !e.Deleted));
   $effect(() => useBaby(settingsRow.value));
   const targets = $derived(targetsFrom(settingsRow.value));
+  const trackDiapers = $derived(settingsRow.value?.TrackDiapers === true);
   const sleeping = $derived(latestRunning(events, 'Sleep'));
   const overlay = $derived(nav.overlay);
   // From bedtime to morning, and through any night sleep, the whole app goes near-black and dim.
@@ -45,13 +48,15 @@
 
 {#if !status.user && !status.guest}
   <SignIn />
+{:else if status.welcome}
+  <Welcome />
 {:else if recent.value}
   <main>
     {#if status.needsSignIn}
       <button class="banner" onclick={() => open({ kind: 'signin' })}>Sign in to sync</button>
     {/if}
     {#if nav.tab === 'now'}
-      <Now {events} {targets} />
+      <Now {events} {targets} {trackDiapers} />
     {:else if nav.tab === 'day'}
       <Day />
     {:else}
@@ -61,7 +66,7 @@
   </main>
 
   {#if overlay?.kind === 'sleep'}
-    <Sleep {events} />
+    <Sleep {events} {trackDiapers} />
   {:else if overlay?.kind === 'wakeWindow'}
     <WakeWindowSheet {events} {targets} />
   {:else if overlay?.kind === 'feed'}
@@ -70,6 +75,8 @@
     <Solids />
   {:else if overlay?.kind === 'note'}
     <NoteSheet />
+  {:else if overlay?.kind === 'diaper'}
+    <DiaperSheet />
   {:else if overlay?.kind === 'woke'}
     <WokeSheet guid={overlay.guid} {events} {targets} />
   {:else if overlay?.kind === 'edit'}

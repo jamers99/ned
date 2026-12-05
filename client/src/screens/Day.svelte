@@ -69,6 +69,12 @@
           <span>{timeline.feedCount} {timeline.feedCount === 1 ? 'feed' : 'feeds'}</span>
           <strong class="serif">{duration(timeline.nursingTotal)}</strong>
         </div>
+        {#if timeline.diaperCount}
+          <div class="total diapers">
+            <span>{timeline.diaperCount} {timeline.diaperCount === 1 ? 'diaper' : 'diapers'}</span>
+            <strong class="serif">{timeline.wetCount} wet · {timeline.dirtyCount} dirty</strong>
+          </div>
+        {/if}
       </div>
 
       <div class="rows">
@@ -143,6 +149,10 @@
     font-size: 12px;
     font-weight: 800;
     color: var(--muted);
+  }
+
+  .diapers {
+    grid-column: 1 / -1;
   }
 
   .total strong {

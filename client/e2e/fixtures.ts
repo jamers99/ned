@@ -17,7 +17,7 @@ function event(fields: Partial<BabyEvent> & Pick<BabyEvent, 'Type' | 'Start'>): 
   return {
     ...synced, Guid: crypto.randomUUID(), End: fields.Start, IsNight: false, SleepLocation: null, SleepOnset: null,
     WakeMood: null, SettledBy: null, FeedKind: null, LeftSeconds: 0, RightSeconds: 0, StartSide: null,
-    ActiveSide: null, ActiveSince: null, BottleOz: null, Foods: [], SolidAmount: null, Text: '', ...fields
+    ActiveSide: null, ActiveSince: null, BottleOz: null, Foods: [], SolidAmount: null, DiaperKind: null, Text: '', ...fields
   };
 }
 

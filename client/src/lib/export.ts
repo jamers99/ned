@@ -7,7 +7,7 @@ import { toDateInput } from './time.ts';
 
 const columns = [
   'Record', 'Type', 'Start', 'End', 'Start UTC', 'End UTC', 'Minutes', 'Night', 'Where', 'Fell asleep', 'Woke up',
-  'Settled by', 'Feed', 'Start side', 'Left seconds', 'Right seconds', 'Bottle oz', 'Foods', 'Amount',
+  'Settled by', 'Feed', 'Start side', 'Left seconds', 'Right seconds', 'Bottle oz', 'Foods', 'Amount', 'Diaper',
   'Weight kg', 'Length cm', 'Head cm', 'Food', 'Category', 'Times used', 'Note', 'Logged by'
 ] as const;
 
@@ -41,6 +41,7 @@ function eventRow(e: BabyEvent): Row {
     'Bottle oz': e.BottleOz,
     Foods: e.Foods.join('; '),
     Amount: e.SolidAmount,
+    Diaper: e.DiaperKind,
     Note: e.Text,
     'Logged by': e.LoggedBy
   };

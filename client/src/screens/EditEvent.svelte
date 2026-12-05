@@ -4,9 +4,9 @@
   import SideTimes from '../components/SideTimes.svelte';
   import TimeInput from '../components/TimeInput.svelte';
   import { deleteEvent, updateEvent, updateSleep } from '../lib/actions.ts';
-  import { db, type BabyEvent, type SettledBy, type Side, type SleepLocation, type SleepOnset, type SolidAmount,
+  import { db, type BabyEvent, type DiaperKind, type SettledBy, type Side, type SleepLocation, type SleepOnset, type SolidAmount,
     type WakeMood } from '../lib/db.ts';
-  import { amountText, locationText, onsetChoices, settleChoices } from '../lib/describe.ts';
+  import { amountText, diaperText, locationText, onsetChoices, settleChoices } from '../lib/describe.ts';
   import { close, nav } from '../lib/nav.svelte.ts';
   import { dayOf, wakingsDuring } from '../lib/sleep.ts';
   import { clock, live } from '../lib/state.svelte.ts';
@@ -26,7 +26,7 @@
   let adding = $state(false);
 
   const titles: Record<BabyEvent['Type'], string> = {
-    Sleep: 'Sleep', NightWaking: 'Night waking', Feed: 'Feed', Solids: 'Solids', Note: 'Note'
+    Sleep: 'Sleep', NightWaking: 'Night waking', Feed: 'Feed', Solids: 'Solids', Note: 'Note', Diaper: 'Diaper'
   };
   const moods: WakeMood[] = ['Happy', 'Fussy', 'Crying'];
   const sides: Side[] = ['Left', 'Right'];
@@ -108,7 +108,7 @@
 
     <div class="times">
       <TimeInput class="time" value={e.Start} onchange={setStart} label="Start time">
-        <span class="time-label">{e.Type === 'Sleep' ? 'Fell asleep' : 'Started'}</span>
+        <span class="time-label">{e.Type === 'Sleep' ? 'Fell asleep' : e.Type === 'Diaper' ? 'Changed' : 'Started'}</span>
         <span class="time-value">{clockTime(e.Start)}</span>
       </TimeInput>
       {#if (e.Type === 'Sleep' || e.Type === 'NightWaking') && e.End != null}
@@ -162,6 +162,8 @@
       </div>
       {@render choices('How much', Object.entries(amountText), e.SolidAmount,
         v => set({ SolidAmount: v as SolidAmount | null }))}
+    {:else if e.Type === 'Diaper'}
+      {@render choices('Diaper', Object.entries(diaperText), e.DiaperKind, v => set({ DiaperKind: v as DiaperKind | null }))}
     {/if}
 
     <div class="group">

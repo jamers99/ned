@@ -69,6 +69,12 @@ test('day colors', async ({ app, page }) => {
   await app.button('Now').click();
   await app.button('Settings').click();
   await shot('settings');
+  await page.getByRole('group', { name: 'Track diapers' }).getByRole('button', { name: 'On' }).click();
+  await app.button('Close').click();
+  await page.locator('button.diaper').click();
+  await shot('diaper');
+  await app.button('Wet').click();
+  await shot('now-diapers');
 });
 
 test.describe(() => {
@@ -126,5 +132,7 @@ test.describe(() => {
 
   test('sign in', async ({ app }) => {
     await camera(app, 'day')('sign-in');
+    await app.button('Try it without an account').click();
+    await camera(app, 'day')('welcome');
   });
 });
