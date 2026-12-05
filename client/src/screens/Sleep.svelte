@@ -6,7 +6,7 @@
   import TimeInput from '../components/TimeInput.svelte';
   import { deleteEvent, endFeed, startRunning, updateEvent, updateSleep } from '../lib/actions.ts';
   import type { BabyEvent, SettledBy, SleepLocation } from '../lib/db.ts';
-  import { diaperText, locationText, nursedSeconds, onsetChoices } from '../lib/describe.ts';
+  import { describe, locationText, nursedSeconds, onsetChoices } from '../lib/describe.ts';
   import { closeAll, open } from '../lib/nav.svelte.ts';
   import {
     askStillAsleep, latestRunning, napNumber, timeAsleep, typicalNapRange, wakingsDuring, wakingStart
@@ -31,9 +31,7 @@
   const during = $derived(waking ? events.filter(e => e.Start >= waking.Start && e.Type !== 'NightWaking' && e.Type !== 'Sleep') : []);
   const feeding = $derived(during.find(e => e.Type === 'Feed' && e.End == null));
   const logged = $derived(during.filter(e => e.End != null).map(e =>
-    e.Type === 'Diaper' ? `${e.DiaperKind ? diaperText[e.DiaperKind] : 'Changed'} diaper`
-    : e.Type !== 'Feed' ? e.Type
-    : e.FeedKind === 'Bottle' ? `${e.BottleOz ?? 0} oz bottle` : `Nursed ${duration(nursedSeconds(e, now) * 1000)}`));
+    e.Type !== 'Feed' ? describe(e, now).label : e.FeedKind === 'Bottle' ? `${e.BottleOz ?? 0} oz bottle` : `Nursed ${duration(nursedSeconds(e, now) * 1000)}`));
   const fed = $derived(feeding != null || during.some(e => e.Type === 'Feed'));
 
   const places = Object.entries(locationText) as [SleepLocation, string][];

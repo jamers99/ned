@@ -65,29 +65,32 @@
     <TabBar />
   </main>
 
-  {#if overlay?.kind === 'sleep'}
-    <Sleep {events} {trackDiapers} />
-  {:else if overlay?.kind === 'wakeWindow'}
-    <WakeWindowSheet {events} {targets} />
-  {:else if overlay?.kind === 'feed'}
-    <Feed {events} />
-  {:else if overlay?.kind === 'solids'}
-    <Solids />
-  {:else if overlay?.kind === 'note'}
-    <NoteSheet />
-  {:else if overlay?.kind === 'diaper'}
-    <DiaperSheet />
-  {:else if overlay?.kind === 'woke'}
-    <WokeSheet guid={overlay.guid} {events} {targets} />
-  {:else if overlay?.kind === 'edit'}
-    <EditEvent guid={overlay.guid} />
-  {:else if overlay?.kind === 'growth'}
-    <Growth />
-  {:else if overlay?.kind === 'settings'}
-    <Settings />
-  {:else if overlay?.kind === 'signin'}
-    <SignIn />
-  {/if}
+  <!-- Keyed, so every open mounts a fresh sheet: reopened while it slides away, it would come back as it was. -->
+  {#key overlay}
+    {#if overlay?.kind === 'sleep'}
+      <Sleep {events} {trackDiapers} />
+    {:else if overlay?.kind === 'wakeWindow'}
+      <WakeWindowSheet {events} {targets} />
+    {:else if overlay?.kind === 'feed'}
+      <Feed {events} />
+    {:else if overlay?.kind === 'solids'}
+      <Solids />
+    {:else if overlay?.kind === 'note'}
+      <NoteSheet />
+    {:else if overlay?.kind === 'diaper'}
+      <DiaperSheet />
+    {:else if overlay?.kind === 'woke'}
+      <WokeSheet guid={overlay.guid} {events} {targets} />
+    {:else if overlay?.kind === 'edit'}
+      <EditEvent guid={overlay.guid} />
+    {:else if overlay?.kind === 'growth'}
+      <Growth />
+    {:else if overlay?.kind === 'settings'}
+      <Settings />
+    {:else if overlay?.kind === 'signin'}
+      <SignIn />
+    {/if}
+  {/key}
 {/if}
 
 <style>

@@ -56,9 +56,9 @@
   }
 </script>
 
-<div class="scrim" transition:appear>
+<div class="scrim" transition:appear|global>
   <button class="dismiss" aria-label="Done" onclick={done}></button>
-  <div class="sheet" role="dialog" aria-modal="true" tabindex="-1" transition:slideUp bind:this={sheet}
+  <div class="sheet" role="dialog" aria-modal="true" tabindex="-1" transition:slideUp|global bind:this={sheet}
     class:dragging style:transform={drag ? `translateY(${drag}px)` : null}
     ontouchstart={touchstart} ontouchend={touchend} ontouchcancel={touchend}
     {@attach node => on(node, 'touchmove', touchmove, { passive: false })}>

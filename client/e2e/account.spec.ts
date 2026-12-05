@@ -38,9 +38,9 @@ test.describe('fresh install', () => {
     await expect(page.getByRole('heading', { name: 'Welcome' })).toBeVisible();
     await page.getByPlaceholder('Baby').fill('Ollie');
     await app.button('He / him').click();
-    await app.button('Bedtime earlier').click();
-    await app.button('Bedtime earlier').click();
-    await app.button('Track diapers').click();
+    await app.button('Bedtime less').click();
+    await app.button('Bedtime less').click();
+    await page.getByRole('group', { name: 'Track diapers' }).getByRole('button', { name: 'On' }).click();
     await app.button('Start').click();
 
     await expect(page.getByText('Ollie', { exact: true })).toBeVisible();

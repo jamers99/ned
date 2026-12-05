@@ -5,7 +5,6 @@
   import { installed } from '../lib/install.svelte.ts';
   import { close, nav } from '../lib/nav.svelte.ts';
   import { syncNow } from '../lib/sync.ts';
-  import { finishWelcome, startWelcome } from '../lib/welcome.ts';
 
   let creating = $state(false);
   let username = $state('');
@@ -17,20 +16,13 @@
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     busy = true;
-    // A new log gets the welcome. Set first, so Now doesn't flash up before it.
-    const welcome = creating && !inviteCode.trim() && nav.overlay?.kind !== 'signin';
-    if (welcome) await startWelcome();
-    error = creating ? await signUp(username, password, inviteCode) : await signIn(username, password);
+    error = creating
+      ? await signUp(username, password, inviteCode, nav.overlay?.kind !== 'signin')
+      : await signIn(username, password);
     busy = false;
-    if (error && welcome) await finishWelcome();
     if (error) return;
     if (nav.overlay?.kind === 'signin') close();
     void syncNow();
-  }
-
-  async function tryIt() {
-    await startWelcome();
-    await skipSignIn();
   }
 </script>
 
@@ -85,7 +77,7 @@
       <button type="button" class="skip" onclick={close}>Not now</button>
     {:else}
       <div class="try">
-        <button type="button" class="skip" onclick={tryIt}>Try it without an account</button>
+        <button type="button" class="skip" onclick={skipSignIn}>Try it without an account</button>
         <p>Everything stays on this phone. Make an account any time from Settings to sync what you've logged.</p>
       </div>
     {/if}

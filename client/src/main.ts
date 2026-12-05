@@ -9,7 +9,6 @@ import { listenForInstall } from './lib/install.svelte.ts';
 import { listenForBack } from './lib/nav.svelte.ts';
 import { startClock } from './lib/state.svelte.ts';
 import { abandonSync, syncNow } from './lib/sync.ts';
-import { loadWelcome } from './lib/welcome.ts';
 
 // The new version installs in the background and the page reloads into it. Checking again whenever the
 // app comes back to the front means an update arrives without a full restart. Both happen as the app opens,
@@ -32,7 +31,6 @@ listenForBack();
 void navigator.storage?.persist?.().catch(() => {});
 await loadUser();
 await loadFamily();
-await loadWelcome();
 mount(App, { target: document.getElementById('app')! });
 
 // Push and pull on open, whenever the app comes back to the front, when the network returns, and every minute

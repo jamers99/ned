@@ -8,7 +8,7 @@
   let { title, children }: { title: string; children: Snippet } = $props();
 </script>
 
-<div class="overlay" transition:rise>
+<div class="overlay" transition:rise|global>
   <div class="screen">
     <header class="screen-header">
       <button class="round-button" aria-label="Close" onclick={close}><Icon name="close" size={18} width={2} /></button>

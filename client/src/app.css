@@ -285,6 +285,22 @@ button:disabled {
   border-radius: 24px;
 }
 
+/* A card of settings (Settings and the welcome): a heading, a short plain note, then the choices. */
+.setting-card {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.help {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
 .screen {
   min-height: 100%;
   display: flex;

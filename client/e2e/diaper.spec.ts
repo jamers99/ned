@@ -45,7 +45,7 @@ test.describe('a night', () => {
 
     await app.drawer.getByRole('button', { name: 'Diaper', exact: true }).click();
     await app.button('Wet').click();
-    await expect(app.drawer.getByText('Wet diaper')).toBeVisible();
+    await expect(app.drawer.getByText('Diaper · wet')).toBeVisible();
     await app.button('Soothing').click();
     await expect(app.drawer).toContainText('1 waking so far');
   });
