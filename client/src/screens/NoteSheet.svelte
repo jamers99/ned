@@ -10,9 +10,8 @@
 
   let text = $state('');
   let field: HTMLTextAreaElement;
-  // Follows the clock until a time is picked; a time later than now means yesterday.
+  // Now until a time is picked; a time later than now means yesterday.
   let picked = $state<number | null>(null);
-  const at = $derived(picked ?? clock.now);
 
   const notes = live(async () => (await db.events.orderBy('Start').reverse()
     .filter(e => e.Type === 'Note' && !e.Deleted).toArray()).map(e => e.Text), [] as string[]);
@@ -36,7 +35,13 @@
 </script>
 
 <Sheet onclose={save}>
-  <div class="screen-title">Note</div>
+  <div class="screen-header">
+    <span class="screen-title">Note</span>
+    <TimeInput class="pill" value={picked ?? clock.now} onchange={t => (picked = startBefore(Date.now(), t))}
+      label="Note time">
+      {picked == null ? 'Now' : clockTime(picked)} · change
+    </TimeInput>
+  </div>
   <textarea bind:value={text} bind:this={field} rows="4" placeholder="What happened?" aria-label="Note"></textarea>
   {#if suggestions.length}
     <!-- Taps don't take focus from the note, so the keyboard stays open. -->
@@ -46,11 +51,6 @@
       {/each}
     </div>
   {/if}
-  <div class="when">
-    <TimeInput class="pill" value={at} onchange={t => (picked = startBefore(Date.now(), t))} label="Note time">
-      At {clockTime(at)}
-    </TimeInput>
-  </div>
   <button class="primary-dark" disabled={!text.trim()} onclick={save}>Save note</button>
 </Sheet>
 
@@ -65,11 +65,6 @@
     font-weight: 600;
     resize: none;
     outline: 0;
-  }
-
-  .when {
-    display: flex;
-    justify-content: center;
   }
 
   .chip {

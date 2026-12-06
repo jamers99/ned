@@ -104,9 +104,9 @@ test('a note is saved from the square beside Solids', async ({ app, page }) => {
 test('a note is logged at a time picked earlier', async ({ app, page }) => {
   await app.button('Note').click();
   await page.getByRole('textbox', { name: 'Note', exact: true }).fill('Gave Tylenol');
-  await expect(page.getByText('At 1:00 PM')).toBeVisible();
+  await expect(page.getByText('Now · change')).toBeVisible();
   await app.pickTime('Note time', '11:30');
-  await expect(page.getByText('At 11:30 AM')).toBeVisible();
+  await expect(page.getByText('11:30 AM · change')).toBeVisible();
   await app.button('Save note').click();
 
   await app.button('Day').click();
