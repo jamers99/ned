@@ -1,13 +1,17 @@
 <script lang="ts">
   import Sheet from '../components/Sheet.svelte';
+  import TimeInput from '../components/TimeInput.svelte';
   import { addEvent } from '../lib/actions.ts';
   import { db } from '../lib/db.ts';
   import { close } from '../lib/nav.svelte.ts';
   import { noteSuggestions } from '../lib/notes.ts';
-  import { live } from '../lib/state.svelte.ts';
+  import { clock, live } from '../lib/state.svelte.ts';
+  import { clock as clockTime, startBefore } from '../lib/time.ts';
 
   let text = $state('');
   let field: HTMLTextAreaElement;
+  // Now until a time is picked; a time later than now means yesterday.
+  let picked = $state<number | null>(null);
 
   const notes = live(async () => (await db.events.orderBy('Start').reverse()
     .filter(e => e.Type === 'Note' && !e.Deleted).toArray()).map(e => e.Text), [] as string[]);
@@ -24,14 +28,20 @@
   }
 
   function save() {
-    const now = Date.now();
-    if (text.trim()) void addEvent({ Type: 'Note', Start: now, End: now, Text: text.trim() });
+    const when = picked ?? Date.now();
+    if (text.trim()) void addEvent({ Type: 'Note', Start: when, End: when, Text: text.trim() });
     close();
   }
 </script>
 
 <Sheet onclose={save}>
-  <div class="screen-title">Note</div>
+  <div class="screen-header">
+    <span class="screen-title">Note</span>
+    <TimeInput class="pill" value={picked ?? clock.now} onchange={t => (picked = startBefore(Date.now(), t))}
+      label="Note time">
+      {picked == null ? 'Now' : clockTime(picked)} · change
+    </TimeInput>
+  </div>
   <textarea bind:value={text} bind:this={field} rows="4" placeholder="What happened?" aria-label="Note"></textarea>
   {#if suggestions.length}
     <!-- Taps don't take focus from the note, so the keyboard stays open. -->

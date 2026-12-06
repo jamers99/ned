@@ -46,7 +46,7 @@ test('day colors', async ({ app, page }) => {
   await shot('solids-move');
   await app.button('Close').click();
 
-  const note = page.getByRole('textbox', { name: 'Note' });
+  const note = page.getByRole('textbox', { name: 'Note', exact: true });
   await app.button('Note').click();
   await note.fill('Tylenol 2.5ml');
   await app.button('Save note').click();
