@@ -93,16 +93,28 @@ test('picking a searched food clears the search and keeps it focused', async ({ 
 
 test('a note is saved from the square beside Solids', async ({ app, page }) => {
   await app.button('Note').click();
-  await expect(page.getByRole('textbox', { name: 'Note' })).toBeFocused();
-  await page.getByRole('textbox', { name: 'Note' }).fill('First tooth!');
+  await expect(page.getByRole('textbox', { name: 'Note', exact: true })).toBeFocused();
+  await page.getByRole('textbox', { name: 'Note', exact: true }).fill('First tooth!');
   await app.button('Save note').click();
 
   await app.button('Day').click();
   await expect(page.getByText('First tooth!')).toBeVisible();
 });
 
+test('a note is logged at a time picked earlier', async ({ app, page }) => {
+  await app.button('Note').click();
+  await page.getByRole('textbox', { name: 'Note', exact: true }).fill('Gave Tylenol');
+  await expect(page.getByText('At 1:00 PM')).toBeVisible();
+  await app.pickTime('Note time', '11:30');
+  await expect(page.getByText('At 11:30 AM')).toBeVisible();
+  await app.button('Save note').click();
+
+  await app.button('Day').click();
+  await expect(page.getByRole('button', { name: /Gave Tylenol/ })).toContainText('11:30');
+});
+
 test('a note offers past notes to finish it', async ({ app, page }) => {
-  const note = page.getByRole('textbox', { name: 'Note' });
+  const note = page.getByRole('textbox', { name: 'Note', exact: true });
   await app.button('Note').click();
   await note.fill('Tylenol 2.5ml');
   await app.button('Save note').click();
