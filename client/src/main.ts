@@ -8,7 +8,7 @@ import { loadFamily } from './lib/family.ts';
 import { listenForInstall } from './lib/install.svelte.ts';
 import { listenForBack } from './lib/nav.svelte.ts';
 import { startClock } from './lib/state.svelte.ts';
-import { abandonSync, syncNow } from './lib/sync.ts';
+import { abandonSync, inUse, noteUse, syncNow } from './lib/sync.ts';
 
 // The new version installs in the background and the page reloads into it. Checking again whenever the
 // app comes back to the front means an update arrives without a full restart. Both happen as the app opens,
@@ -34,14 +34,19 @@ await loadFamily();
 mount(App, { target: document.getElementById('app')! });
 
 // Push and pull on open, whenever the app comes back to the front, when the network returns, and every minute
-// while it is open — but only in the copy on screen. A hidden copy frozen mid-save would hold up the database.
+// while someone is using it — but only in the copy on screen. A hidden copy frozen mid-save would hold up the
+// database, and one left on screen untouched would keep it awake all day.
 const onScreen = () => document.visibilityState === 'visible';
 const syncIfOnScreen = () => onScreen() && void syncNow();
 syncIfOnScreen();
 addEventListener('online', syncIfOnScreen);
-setInterval(syncIfOnScreen, 60_000);
+setInterval(() => inUse() && void syncNow(), 60_000);
+// The first touch after a quiet spell catches up at once, so the other parent's logs are there.
+for (const type of ['pointerdown', 'keydown'])
+  addEventListener(type, () => noteUse() && syncIfOnScreen(), { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => {
   if (!onScreen()) return;
+  noteUse();
   // Back from the background: whatever sync was in flight may be hanging on a dead connection, so start over.
   abandonSync();
   void syncNow();

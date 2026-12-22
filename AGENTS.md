@@ -33,7 +33,7 @@ Server entities and Dexie tables have the same shape (fields in `client/src/lib/
 
 The client owns an outbox; the server is a dumb, reliable store (`client/src/lib/sync.ts`).
 
-1. **Push:** 1s after a write, on open, on becoming visible, every 60s. All dirty rows go in one OData `$batch`: PATCH each, then POST the ones that 404 (Core has no upsert). Clear `dirty` unless the row changed mid-push; on failure keep it and back off.
+1. **Push:** 1s after a write, on open, on becoming visible, and every 60s while in use (touched in the last 5 minutes; the first touch after that syncs at once). Neon bills for every minute the database is awake and sleeps after 5 quiet minutes, so nothing may reach it on a timer when nobody is using Ned. All dirty rows go in one OData `$batch`: PATCH each, then POST the ones that 404 (Core has no upsert). Clear `dirty` unless the row changed mid-push; on failure keep it and back off.
 2. **Pull:** `GET /api/<Entity>?$select=<all fields>&$filter=ModifiedAt ge {cursor − 60s}` (Core returns only `Guid` without `$select`). The overlap catches saves that commit late.
 3. **Deletes are soft.** ⚠️ There is deliberately **no** server filter on `Deleted`, so deletions reach the other phone. Filter on the phone.
 4. **Last write wins** by server `ModifiedAt`.

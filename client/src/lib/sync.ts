@@ -15,12 +15,28 @@ const syncTimeout = 30_000;
 const pullOverlap = 60_000;
 // How long the phone can go without syncing before the sync cloud on Now asks for attention.
 const staleAfter = 60 * 60_000;
+// The database sleeps after five quiet minutes and is billed for every minute it is awake. Syncing on a timer
+// stops this long after the last touch, so a copy left on screen (a laptop tab, a phone on a stand) lets it sleep.
+const idleAfter = 5 * 60_000;
 
 let running: Promise<void> | null = null;
 let currentRun: AbortController | null = null;
 let runAgain = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let failures = 0;
+let lastUsedAt = Date.now();
+
+/** Whether someone is using the app: it's on screen and was touched in the last few minutes. */
+export function inUse(now = Date.now()): boolean {
+  return globalThis.document?.visibilityState !== 'hidden' && now - lastUsedAt < idleAfter;
+}
+
+/** Notes a touch, or the app coming to the front. Returns whether it had gone idle, so the caller can catch up. */
+export function noteUse(now = Date.now()): boolean {
+  const wasIdle = now - lastUsedAt >= idleAfter;
+  lastUsedAt = now;
+  return wasIdle;
+}
 
 /** Syncs soon. Every local write calls this, so a burst of taps becomes one push. */
 export function scheduleSync() {
@@ -71,10 +87,10 @@ async function pushThenPull() {
       : error instanceof Error ? error.message : String(error);
     if (error instanceof SignInRequired) return;
     failures++;
-    // Retry with backoff, but not from the background: coming back to the front syncs anyway.
+    // Retry with backoff, but only while someone is using the app: coming back to it syncs anyway.
     clearTimeout(timer);
     timer = setTimeout(() => {
-      if (globalThis.document?.visibilityState !== 'hidden') void syncNow();
+      if (inUse()) void syncNow();
     }, Math.min(maxBackoff, 1000 * 2 ** failures));
   } finally {
     clearTimeout(timeout);
