@@ -13,6 +13,9 @@
     <PackageReference Include="Benevia.Core.Events.DataTypes" Version="$(BeneviaCoreVersion)" />
     <PackageReference Include="Benevia.Core.MCP" Version="$(BeneviaCoreVersion)" />
     <PackageReference Include="Benevia.Core.Postgres" Version="$(BeneviaCoreVersion)" />
+    <!-- Core pulls in Identity 10.0.7, which has known security issues (GHSA-47j5-f64q-w7xc, GHSA-fq9x-gv3c-8fxr). Drop this
+         once Core moves past it. -->
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
     <PackageReference Include="Benevia.Core.API.Generator" Version="$(BeneviaCoreVersion)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <PackageReference Include="Benevia.Core.API.Postgres.Generator" Version="$(BeneviaCoreVersion)" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     <PackageReference Include="Benevia.Core.Events.Generator" Version="$(BeneviaCoreVersion)" OutputItemType="Analyzer" />
