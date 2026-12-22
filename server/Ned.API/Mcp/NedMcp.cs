@@ -53,8 +53,9 @@ public static class NedMcp
                 o.Secret = oauth.Secret;
                 o.PublicOrigin = oauth.PublicOrigin;
             })
-            // The MCP tools stage writes in a workflow and apply them once the user approves.
-            .AddCoreApiWorkflows()
+            // The MCP tools stage writes in a workflow and apply them once the user approves. Abandoned ones are
+            // cleared on start and twice a day: Core's default scan every 10 minutes keeps the database awake.
+            .AddCoreApiWorkflows(o => o.ScanInterval = TimeSpan.FromHours(12))
             .AddCoreMcpServer(o => o.AppInstructions = AppInstructions);
         return true;
     }

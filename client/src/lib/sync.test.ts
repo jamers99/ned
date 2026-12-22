@@ -4,7 +4,7 @@ import { newEvent } from './actions.ts';
 import { db, setMeta, type BabyEvent, type Food, type Settings } from './db.ts';
 import { firstFamily, foodGuid } from './ids.ts';
 import { status } from './state.svelte.ts';
-import { abandonSync, oldestUnpushed, syncIsStale, syncNow } from './sync.ts';
+import { abandonSync, inUse, noteUse, oldestUnpushed, syncIsStale, syncNow } from './sync.ts';
 
 /** Just enough of the Benevia API: rotating refresh, the family, upserts in $batch, and pulls by ModifiedAt. */
 class FakeServer {
@@ -159,6 +159,19 @@ describe('sync', () => {
     status.lastSyncedAt = now - 60_000;
     expect(syncIsStale(now - 60_000, now)).toBe(false);
     expect(syncIsStale(hourAgo, now)).toBe(true);
+  });
+});
+
+describe('in use', () => {
+  it('stops syncing on a timer five minutes after the last touch, so the database can sleep', () => {
+    const now = Date.UTC(2026, 9, 11, 12);
+    noteUse(now);
+    expect(inUse(now + 4 * 60_000)).toBe(true);
+    expect(inUse(now + 5 * 60_000)).toBe(false);
+    // The first touch after that catches up.
+    expect(noteUse(now + 20 * 60_000)).toBe(true);
+    expect(noteUse(now + 21 * 60_000)).toBe(false);
+    expect(inUse(now + 21 * 60_000)).toBe(true);
   });
 });
 
