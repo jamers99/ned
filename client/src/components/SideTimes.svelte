@@ -10,7 +10,7 @@
 </script>
 
 {#each ['Left', 'Right'] as const as side (side)}
-  <NumberStepper label={side} name="{side} minutes" unit="min" max={240}
+  <NumberStepper label={side} name="{side} minutes" unit="min"
     value={Math.floor(sideSeconds(feed, side, now) / 60)}
     onset={minutes => setSideSeconds(feed, side, minutes * 60)}
     onstep={direction => setSideSeconds(feed, side, sideSeconds(feed, side, Date.now()) + direction * 60)} />

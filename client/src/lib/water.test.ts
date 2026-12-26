@@ -19,7 +19,7 @@ describe("Mom's water", () => {
 
   it('charts the last seven days, today last', () => {
     const days = waterByDay([drink(11, '9:00'), drink(12, '9:00', 20), drink(17, '23:59', 30), drink(18, '0:00', 8)], now);
-    expect(days.map(d => d.oz)).toEqual([20, 0, 0, 0, 0, 30, 8]);
+    expect(days.map(d => d.value)).toEqual([20, 0, 0, 0, 0, 30, 8]);
   });
 
   it('averages whole days that have any, and needs two of them', () => {
@@ -32,7 +32,9 @@ describe("Mom's water", () => {
   it('stays on its own calendar day in Day, even after bedtime', () => {
     const night = newEvent({ Type: 'Sleep', IsNight: true, Start: at(17, '20:00'), End: at(18, '6:00') });
     const events = [night, drink(17, '22:00', 10), drink(18, '2:00', 12)];
-    expect(ounces(dayTimeline(events, at(17, '0:00'), now).water)).toBe(10);
-    expect(ounces(dayTimeline(events, at(18, '0:00'), now).water)).toBe(12);
+    const shown = (day: number) => JSON.stringify(dayTimeline(events, at(day, '0:00'), now).rows);
+    expect(shown(17)).toContain('"WaterOz":10');
+    expect(shown(18)).toContain('"WaterOz":12');
+    expect(shown(18)).not.toContain('"WaterOz":10');
   });
 });

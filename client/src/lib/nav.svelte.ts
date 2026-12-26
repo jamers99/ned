@@ -1,7 +1,7 @@
 import { startOfDay } from './time.ts';
 
 export type Tab = 'home' | 'mom' | 'day' | 'insights';
-export type InsightCard = 'stretch' | 'wakings' | 'bedtime' | 'feeds' | 'water' | 'nights';
+export type InsightCard = 'stretch' | 'wakings' | 'bedtime' | 'feeds' | 'nights';
 
 // `back` is the overlay to return to on close, e.g. the sleep drawer after a feed during a night waking.
 export type Overlay = (

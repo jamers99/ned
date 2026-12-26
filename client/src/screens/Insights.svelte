@@ -8,7 +8,7 @@
     bedtimeStats, feedSplit, goodNights, stretchByMonth, typicalNightFeeds, wakingsByWeek
   } from '../lib/insights.ts';
   import { appear } from '../lib/motion.ts';
-  import { nav, open, type InsightCard } from '../lib/nav.svelte.ts';
+  import { nav, open, showTab, type InsightCard } from '../lib/nav.svelte.ts';
   import { clock, live } from '../lib/state.svelte.ts';
   import type { SleepTargets } from '../lib/sleep.ts';
   import { addDays, ageText, clock as clockTime, monthsOld, startOfDay } from '../lib/time.ts';
@@ -26,7 +26,6 @@
   const weeks = $derived(wakingsByWeek(events, today)
     .map(w => ({ label: w.label, value: w.perNight, inner: w.perNight ? w.fedPerNight / w.perNight : 0 })));
   const feeds = $derived(feedSplit(events, today));
-  const tracksWater = $derived(events.some(e => e.Type === 'Water'));
   const water = $derived(waterStats(events, today));
   const nights = $derived(goodNights(events, targets, today));
   const months = $derived(baby.born == null ? null : monthsOld(baby.born, today));
@@ -78,15 +77,11 @@
         <span class="muted small">Log a couple of days</span>
       {/if}
     </button>
-    {#if tracksWater}
-      <button class="card stat wide" onclick={() => show('water')}>
+    {#if water}
+      <button class="card stat wide" onclick={() => showTab('mom')}>
         <span class="stat-label">Mom's water · 7 days</span>
-        {#if water}
-          <span class="serif stat-value">{water.perDay} oz a day</span>
-          {#if water.before != null}<span class="muted small">{water.before} oz the week before</span>{/if}
-        {:else}
-          <span class="muted small">Shows up after a couple of days</span>
-        {/if}
+        <span class="serif stat-value">{water.perDay} oz a day</span>
+        {#if water.before != null}<span class="muted small">{water.before} oz the week before</span>{/if}
       </button>
     {/if}
   </div>
@@ -118,7 +113,7 @@
 
 <!-- Tapping a card explains it, like the wake window on Home. -->
 {#if nav.overlay?.kind === 'insight'}
-  <InsightSheet card={nav.overlay.card} {stretches} {weeks} {bedtime} {feeds} {water} {nights} {typical} {solids} {targets}
+  <InsightSheet card={nav.overlay.card} {stretches} {weeks} {bedtime} {feeds} {nights} {typical} {solids} {targets}
     age={baby.born == null ? null : ageText(baby.born, today)} />
 {/if}
 

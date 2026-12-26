@@ -7,7 +7,6 @@
   import { isNightTime, latestRunning, targetsFrom } from './lib/sleep.ts';
   import { clock, live, status } from './lib/state.svelte.ts';
   import { day } from './lib/time.ts';
-  import { defaultWaterOz } from './lib/water.ts';
   import Day from './screens/Day.svelte';
   import DiaperSheet from './screens/DiaperSheet.svelte';
   import EditEvent from './screens/EditEvent.svelte';
@@ -60,7 +59,7 @@
     {#if nav.tab === 'home'}
       <Home {events} {targets} {trackDiapers} />
     {:else if nav.tab === 'mom'}
-      <Mom {events} bottleOz={settingsRow.value?.WaterOz ?? defaultWaterOz} />
+      <Mom {events} bottleOz={settingsRow.value?.WaterOz ?? 16} />
     {:else if nav.tab === 'day'}
       <Day />
     {:else}

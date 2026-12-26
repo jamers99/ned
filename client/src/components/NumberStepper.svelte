@@ -1,22 +1,24 @@
 <script lang="ts">
   // A number to step one at a time, or tap and type.
-  let { label, name, unit, value, max, onset, onstep = direction => onset(Math.max(0, value + direction)) }: {
+  let { label, name, unit, value, onset, onstep = direction => onset(tenths(Math.max(0, value + direction))) }: {
     label: string;
     /** What the typed number is, for screen readers: "Left minutes". */
     name: string;
     unit: string;
     value: number;
-    max: number;
     onset: (value: number) => void;
     onstep?: (direction: number) => void;
   } = $props();
+
+  // Steps and typed decimals (a 16.9 oz bottle) stay clean of floating-point noise.
+  const tenths = (n: number) => Math.round(n * 10) / 10;
 
   // While the number is being typed it holds still, so a running timer's tick doesn't overwrite it.
   let held = $state<number | null>(null);
 
   function typed(input: HTMLInputElement) {
     const number = Number.parseFloat(input.value.replace(',', '.'));
-    if (Number.isFinite(number) && number >= 0 && number <= max) onset(Math.round(number * 10) / 10);
+    if (Number.isFinite(number) && number >= 0 && number <= 240) onset(tenths(number));
     else input.value = String(held ?? value);
   }
 

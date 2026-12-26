@@ -5,18 +5,16 @@
   import { close, open, type InsightCard } from '../lib/nav.svelte.ts';
   import type { SleepTargets } from '../lib/sleep.ts';
   import { atMinuteOfDay, clock as clockTime } from '../lib/time.ts';
-  import type { waterStats } from '../lib/water.ts';
 
   // What an Insights card means, in plain words with this week's numbers, and one thing to try.
   // The suggestions lean on Babywise: a steady routine, full feeds by day, and settling without a feed.
   type Bar = { label: string; value: number; inner: number };
-  let { card, stretches, weeks, bedtime, feeds, water, nights, typical, age, solids, targets }: {
+  let { card, stretches, weeks, bedtime, feeds, nights, typical, age, solids, targets }: {
     card: InsightCard;
     stretches: Bar[];
     weeks: Bar[];
     bedtime: ReturnType<typeof bedtimeStats>;
     feeds: ReturnType<typeof feedSplit>;
-    water: ReturnType<typeof waterStats>;
     nights: ReturnType<typeof goodNights>;
     /** Night feeds typical at this age, or null with no birth date. */
     typical: [number, number] | null;
@@ -31,7 +29,6 @@
     wakings: 'Night wakings',
     bedtime: 'Bedtime',
     feeds: 'Feeds by day and night',
-    water: "Mom's water",
     nights: 'Calmer nights'
   };
 
@@ -108,17 +105,6 @@
           {baby.they} {verb('falls', 'fall')} asleep.
         {/if}
       </p>
-    {:else if card === 'water'}
-      <p><strong>What Mom drank a day over the last week</strong>, from the Mom tab. Today, and days with none logged, are left out.</p>
-      {#if water}
-        <p>
-          <strong>{water.perDay} oz a day</strong>{water.before != null ? `, against ${water.before} the week before` : ''}.
-          {#if feeds}Feeds averaged {Math.round(feeds.day + feeds.night)} a day.{/if}
-        </p>
-      {/if}
-      <p class="try">
-        Making milk takes extra water. A big drink at each feed is an easy way to keep up.
-      </p>
     {:else}
       <p>
         <strong>The last four weeks of nights, split three ways</strong> by the day before: the number of naps, bedtime, and
@@ -133,9 +119,7 @@
   </div>
 
   <div class="row">
-    {#if card !== 'water'}
-      <button class="pill" onclick={() => open({ kind: 'settings' })}>Change the targets</button>
-    {/if}
+    <button class="pill" onclick={() => open({ kind: 'settings' })}>Change the targets</button>
     <button class="primary-dark" onclick={close}>Got it</button>
   </div>
 </Sheet>
@@ -172,12 +156,9 @@
   }
 
   .row {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr;
     gap: 10px;
     align-items: center;
-  }
-
-  .row .pill {
-    flex: none;
   }
 </style>

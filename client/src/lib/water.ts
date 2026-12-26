@@ -3,10 +3,6 @@ import { addDays, startOfDay } from './time.ts';
 
 // Mom's water. Each entry keeps the ounces it was logged with, so a new bottle size never changes past days.
 
-/** What one tap adds until Mom sets her own bottle's size. */
-export const defaultWaterOz = 16;
-export const maxWaterOz = 200;
-
 const tenths = (n: number) => Math.round(n * 10) / 10;
 
 export const waterIn = (events: BabyEvent[], from: number, to = Infinity) =>
@@ -15,12 +11,12 @@ export const waterIn = (events: BabyEvent[], from: number, to = Infinity) =>
 export const ounces = (water: BabyEvent[]) => tenths(water.reduce((sum, e) => sum + (e.WaterOz ?? 0), 0));
 
 /** Ounces on each of the last seven days, today last. */
-export function waterByDay(events: BabyEvent[], now: number): { label: string; oz: number }[] {
+export function waterByDay(events: BabyEvent[], now: number): { label: string; value: number }[] {
   return [-6, -5, -4, -3, -2, -1, 0].map(k => {
     const from = addDays(startOfDay(now), k);
     return {
       label: new Date(from).toLocaleDateString([], { weekday: 'short' }),
-      oz: ounces(waterIn(events, from, addDays(from, 1)))
+      value: ounces(waterIn(events, from, addDays(from, 1)))
     };
   });
 }

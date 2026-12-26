@@ -17,18 +17,18 @@ test('one tap logs a bottle, and Undo takes it back', async ({ app, page }) => {
 });
 
 test('a new bottle size counts from now on, and leaves earlier ones alone', async ({ app, page }) => {
-  await app.button('Change bottle size').click();
+  await app.button('Bottle size').click();
   const size = page.getByLabel('Bottle ounces');
-  await size.fill('24.5');
+  await size.fill('24.9');
   await size.press('Enter');
-  await app.button('Done').click();
-  await app.button('Add 24.5 oz').click();
-  await expect(total(app)).toHaveText('56.5 oz');
+  await app.button('Bottle size less').click();
+  await app.button('Add 23.9 oz').click();
+  await expect(total(app)).toHaveText('55.9 oz');
 
   await page.reload();
   await app.button('Mom').click();
-  await expect(app.button('Add 24.5 oz')).toBeVisible();
-  await expect(total(app)).toHaveText('56.5 oz');
+  await expect(app.button('Add 23.9 oz')).toBeVisible();
+  await expect(total(app)).toHaveText('55.9 oz');
 });
 
 test('the last one is corrected in place', async ({ app, page }) => {
@@ -38,6 +38,16 @@ test('the last one is corrected in place', async ({ app, page }) => {
   await app.pickTime('Last at', '12:05');
   await expect(page.getByText('Last at 12:05 PM')).toBeVisible();
   await expect(total(app)).toHaveText('24 oz');
+});
+
+test('the entry being fixed stays the same one when its time moves it behind another', async ({ app, page }) => {
+  await app.button('Add 16 oz').click();
+  await app.button('Change').click();
+  await app.pickTime('Last at', '10:00');
+  await app.button('Amount more').click();
+  await expect(total(app)).toHaveText('49 oz');
+  await app.button('Day').click();
+  await expect(page.locator('.event', { hasText: 'Water · 17 oz' })).toContainText('10:00 AM');
 });
 
 test("Mom's water is in Day's list and total, and opens to edit", async ({ app, page }) => {
@@ -59,7 +69,7 @@ test("Insights averages Mom's week against the one before", async ({ app, page }
   await expect(card).toContainText('69 oz a day');
   await expect(card).toContainText('53 oz the week before');
   await card.click();
-  await expect(page.getByText('69 oz a day, against 53 the week before.')).toBeVisible();
+  await expect(total(app)).toHaveText('32 oz');
 });
 
 test.describe('a night', () => {

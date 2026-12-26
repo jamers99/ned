@@ -59,7 +59,7 @@ test('day colors', async ({ app, page }) => {
   await app.button('Mom').click();
   await shot('mom');
   await app.button('Change').click();
-  await app.button('Change bottle size').click();
+  await app.button('Bottle size').click();
   await shot('mom-change');
 
   await app.button('Day').click();
@@ -78,9 +78,6 @@ test('day colors', async ({ app, page }) => {
   await shot('insights');
   await page.locator('.stat', { hasText: 'Feeds a day' }).click();
   await shot('insight-feeds');
-  await app.button('Got it').click();
-  await page.locator('.stat', { hasText: "Mom's water" }).click();
-  await shot('insight-water');
   await app.button('Got it').click();
   await app.button('Growth').click();
   await shot('growth');

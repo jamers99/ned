@@ -7,29 +7,29 @@
   import type { BabyEvent } from '../lib/db.ts';
   import { appear } from '../lib/motion.ts';
   import { clock } from '../lib/state.svelte.ts';
-  import { clock as clockTime, longDate, startBefore, startOfDay } from '../lib/time.ts';
-  import { maxWaterOz, ounces, waterByDay, waterIn } from '../lib/water.ts';
+  import { clock as clockTime, startBefore, startOfDay } from '../lib/time.ts';
+  import { ounces, waterByDay, waterIn } from '../lib/water.ts';
 
   // Mom's own tab: water for now. One tap logs a bottle, and everything about it is set right here, with no
-  // sheet to open: the last one is undone or corrected in the card, and the bottle's size sits under the button.
+  // sheet to open.
   let { events, bottleOz }: { events: BabyEvent[]; bottleOz: number } = $props();
 
   const today = $derived(startOfDay(clock.now));
   const water = $derived(waterIn(events, today));
-  const last = $derived(water.at(-1));
-  const week = $derived(waterByDay(events, today).map(d => ({ label: d.label, value: d.oz })));
 
-  let fixing = $state(false);
+  // The entry being fixed stays the same one, even when its new time puts it behind another.
+  let fixing = $state<string | null>(null);
+  const last = $derived(events.find(e => e.Guid === fixing) ?? water.at(-1));
   let sizing = $state(false);
 
   function drink() {
     const at = Date.now();
-    fixing = false;
+    fixing = null;
     void addEvent({ Type: 'Water', Start: at, End: at, WaterOz: bottleOz });
   }
 
   function undo(entry: BabyEvent) {
-    fixing = false;
+    fixing = null;
     void deleteEvent(entry.Guid);
   }
 
@@ -40,10 +40,7 @@
 </script>
 
 <div class="screen" in:appear|global>
-  <header>
-    <div class="date">{longDate(clock.now)}</div>
-    <h1 class="serif">Mom</h1>
-  </header>
+  <h1 class="serif">Mom</h1>
 
   <section class="card water">
     <div class="label">Water today</div>
@@ -51,14 +48,14 @@
     <div class="last">
       {#if last}
         <span class="label">Last at {clockTime(last.Start)}</span>
-        <button class="pill" aria-expanded={fixing} onclick={() => (fixing = !fixing)}>Change</button>
+        <button class="pill" aria-expanded={fixing != null} onclick={() => (fixing = fixing ? null : last.Guid)}>Change</button>
         <button class="pill" onclick={() => undo(last)}>Undo</button>
       {:else}
         <span class="label">None yet</span>
       {/if}
     </div>
     {#if last && fixing}
-      <NumberStepper label="Last" name="Last ounces" unit="oz" value={last.WaterOz ?? 0} max={maxWaterOz}
+      <NumberStepper label="Amount" name="Last ounces" unit="oz" value={last.WaterOz ?? 0}
         onset={oz => updateEvent(last.Guid, { WaterOz: oz })} />
       <TimeInput class="pill" value={last.Start} onchange={t => setTime(last, t)} label="Last at">
         At {clockTime(last.Start)}
@@ -71,24 +68,26 @@
     Add {bottleOz} oz
   </button>
 
+  <!-- Set once and rarely again, so it stays tucked behind its pill. -->
+  <button class="pill size" aria-expanded={sizing} onclick={() => (sizing = !sizing)}>Bottle size</button>
   {#if sizing}
-    <section class="card size">
-      <NumberStepper label="Bottle size" name="Bottle ounces" unit="oz" value={bottleOz} max={maxWaterOz}
-        onset={oz => oz > 0 && updateSettings({ WaterOz: oz })} />
-      <button class="pill" onclick={() => (sizing = false)}>Done</button>
-    </section>
-  {:else}
-    <button class="pill resize" onclick={() => (sizing = true)}>Change bottle size</button>
+    <NumberStepper label="Bottle size" name="Bottle ounces" unit="oz" value={bottleOz}
+      onset={oz => updateSettings({ WaterOz: Math.max(1, oz) })} />
   {/if}
 
   <section class="card week">
     <div class="serif title">This week <span class="label">oz a day</span></div>
-    <BarChart rows={week} digits={0} />
+    <BarChart rows={waterByDay(events, today)} digits={0} />
   </section>
 </div>
 
 <style>
-  .date,
+  h1 {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 600;
+  }
+
   .label {
     font-family: var(--sans);
     font-size: 13px;
@@ -96,19 +95,7 @@
     color: var(--muted);
   }
 
-  .date {
-    letter-spacing: 0.04em;
-  }
-
-  h1 {
-    margin: 0;
-    font-size: 30px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
   .water {
-    border-radius: 26px;
     padding: 20px 22px;
     display: flex;
     flex-direction: column;
@@ -147,7 +134,6 @@
     border: 0;
     border-radius: 30px;
     background: var(--water);
-    color: var(--on-water);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -156,19 +142,8 @@
     font-weight: 600;
   }
 
-  .resize {
-    align-self: center;
-  }
-
   .size {
-    padding: 14px 18px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .size .pill {
-    align-self: flex-end;
+    align-self: center;
   }
 
   .week {

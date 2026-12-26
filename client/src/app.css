@@ -50,7 +50,6 @@
 
   /* Water: Mom's drinks */
   --water: #A9C0C2;
-  --on-water: var(--ink);
 
   --scrim: rgba(58, 47, 37, 0.45);
 
@@ -97,7 +96,6 @@
   --peach-text: #F0B39D;
 
   --water: #4A3027;
-  --on-water: #F0B39D;
 
   --scrim: rgba(0, 0, 0, 0.6);
   color: var(--ink);

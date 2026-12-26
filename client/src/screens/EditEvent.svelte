@@ -12,7 +12,6 @@
   import { dayOf, wakingsDuring } from '../lib/sleep.ts';
   import { clock, live } from '../lib/state.svelte.ts';
   import { clock as clockTime, clockRange, startBefore, endAfter, mediumDate, startOfDay } from '../lib/time.ts';
-  import { maxWaterOz } from '../lib/water.ts';
 
   let { guid }: { guid: string } = $props();
 
@@ -88,15 +87,6 @@
   </div>
 {/snippet}
 
-{#snippet stepper(label: string, text: string, onstep: (direction: number) => void)}
-  <div class="stepper">
-    <span class="eyebrow">{label}</span>
-    <button class="round-button" aria-label="{label} less" onclick={() => onstep(-1)}>−</button>
-    <span class="serif step-value">{text}</span>
-    <button class="round-button" aria-label="{label} more" onclick={() => onstep(1)}>+</button>
-  </div>
-{/snippet}
-
 <Sheet>
   {#if e}
     <div class="heading">
@@ -150,7 +140,8 @@
     {:else if e.Type === 'NightWaking'}
       {@render choices('Back to sleep by', settleChoices(), e.SettledBy, v => set({ SettledBy: v as SettledBy | null }))}
     {:else if e.Type === 'Feed' && e.FeedKind === 'Bottle'}
-      {@render stepper('Amount', `${e.BottleOz ?? 0} oz`, d => set({ BottleOz: Math.max(0, (e.BottleOz ?? 0) + d / 2) }))}
+      <NumberStepper label="Amount" name="Bottle ounces" unit="oz" value={e.BottleOz ?? 0} onset={oz => set({ BottleOz: oz })}
+        onstep={d => set({ BottleOz: Math.max(0, (e.BottleOz ?? 0) + d / 2) })} />
     {:else if e.Type === 'Feed'}
       <SideTimes feed={e} {now} />
       {@render choices('Started on', sides.map(s => [s, s]), e.StartSide, v => set({ StartSide: v as Side | null }))}
@@ -168,8 +159,7 @@
     {:else if e.Type === 'Diaper'}
       {@render choices('Diaper', Object.entries(diaperText), e.DiaperKind, v => set({ DiaperKind: v as DiaperKind | null }))}
     {:else if e.Type === 'Water'}
-      <NumberStepper label="Amount" name="Water ounces" unit="oz" value={e.WaterOz ?? 0} max={maxWaterOz}
-        onset={oz => set({ WaterOz: oz })} />
+      <NumberStepper label="Amount" name="Water ounces" unit="oz" value={e.WaterOz ?? 0} onset={oz => set({ WaterOz: oz })} />
     {/if}
 
     <div class="group">
@@ -197,23 +187,6 @@
     font-size: 13px;
     font-weight: 700;
     color: var(--muted);
-  }
-
-  .stepper {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .stepper .eyebrow {
-    flex: 1;
-  }
-
-  .step-value {
-    min-width: 72px;
-    text-align: center;
-    font-size: 20px;
-    font-weight: 600;
   }
 
   .wakings {
