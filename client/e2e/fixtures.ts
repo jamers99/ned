@@ -46,13 +46,16 @@ function history(): BabyEvent[] {
     event({ Type: 'Solids', Start: at(18, '08:30'), Foods: ['Banana', 'Oatmeal'], SolidAmount: 'Some' }),
     event({ Type: 'Feed', FeedKind: 'Bottle', Start: at(18, '11:00'), BottleOz: 4 })
   );
-  // Mom's water: a week and a half, and two bottles so far today.
+  // Mom's water (a week and a half, and two bottles so far today), and what she took and pumped.
   const bottles = [3, 4, 3, 4, 5, 3, 4, 5, 4, 5];
   for (const [i, count] of bottles.entries())
     for (let k = 0; k < count; k++) events.push(event({ Type: 'Water', Start: at(8 + i, `${8 + k * 3}:20`), WaterOz: 16 }));
   events.push(
     event({ Type: 'Water', Start: at(18, '07:15'), WaterOz: 16 }),
-    event({ Type: 'Water', Start: at(18, '11:20'), WaterOz: 16 })
+    event({ Type: 'Water', Start: at(18, '11:20'), WaterOz: 16 }),
+    event({ Type: 'Medicine', Start: at(17, '08:00'), Text: 'Ibuprofen 400mg' }),
+    event({ Type: 'Medicine', Start: at(18, '07:20'), Text: 'Prenatal vitamin' }),
+    event({ Type: 'Pump', Start: at(18, '10:45'), BottleOz: 4.5 })
   );
   return events;
 }

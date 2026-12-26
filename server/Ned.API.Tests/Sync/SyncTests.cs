@@ -61,7 +61,9 @@ public class SyncTests(NedApiFactory api)
             ("Settings", new JsonObject { ["NapsPerDay"] = 2, ["NapWakeWindowMinutes"] = 150, ["TrackDiapers"] = true, ["WaterOz"] = 24 }),
             ("Event", new JsonObject { ["Type"] = "Solids", ["Start"] = "2026-09-20T16:30:00Z", ["Foods"] = "Cereal\nPear" }),
             ("Event", new JsonObject { ["Type"] = "Diaper", ["Start"] = "2026-09-20T17:00:00Z", ["DiaperKind"] = "Both" }),
-            ("Event", new JsonObject { ["Type"] = "Water", ["Start"] = "2026-09-20T17:05:00Z", ["WaterOz"] = 16.9 })
+            ("Event", new JsonObject { ["Type"] = "Water", ["Start"] = "2026-09-20T17:05:00Z", ["WaterOz"] = 16.9 }),
+            ("Event", new JsonObject { ["Type"] = "Pump", ["Start"] = "2026-09-20T17:10:00Z", ["BottleOz"] = 4.5 }),
+            ("Event", new JsonObject { ["Type"] = "Medicine", ["Start"] = "2026-09-20T17:15:00Z", ["Text"] = "Prenatal vitamin" })
         };
 
         foreach (var (entitySet, body) in rows)

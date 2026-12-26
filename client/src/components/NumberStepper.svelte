@@ -1,11 +1,14 @@
 <script lang="ts">
-  // A number to step one at a time, or tap and type.
-  let { label, name, unit, value, onset, onstep = direction => onset(tenths(Math.max(0, value + direction))) }: {
+  // A number to step up and down, or tap and type.
+  let {
+    label, name, unit, value, step = 1, onset, onstep = direction => onset(tenths(Math.max(0, value + direction * step)))
+  }: {
     label: string;
     /** What the typed number is, for screen readers: "Left minutes". */
     name: string;
     unit: string;
     value: number;
+    step?: number;
     onset: (value: number) => void;
     onstep?: (direction: number) => void;
   } = $props();

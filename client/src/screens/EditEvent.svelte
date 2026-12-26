@@ -28,7 +28,7 @@
 
   const titles: Record<BabyEvent['Type'], string> = {
     Sleep: 'Sleep', NightWaking: 'Night waking', Feed: 'Feed', Solids: 'Solids', Note: 'Note', Diaper: 'Diaper',
-    Water: 'Water'
+    Water: 'Water', Pump: 'Pump', Medicine: 'Medicine'
   };
   const moods: WakeMood[] = ['Happy', 'Fussy', 'Crying'];
   const sides: Side[] = ['Left', 'Right'];
@@ -101,7 +101,7 @@
 
     <div class="times">
       <TimeInput class="time" value={e.Start} onchange={setStart} label="Start time">
-        <span class="time-label">{e.Type === 'Sleep' ? 'Fell asleep' : e.Type === 'Diaper' ? 'Changed' : e.Type === 'Water' ? 'Drank' : 'Started'}</span>
+        <span class="time-label">{e.Type === 'Sleep' ? 'Fell asleep' : e.Type === 'Diaper' ? 'Changed' : e.Type === 'Water' ? 'Drank' : e.Type === 'Medicine' ? 'Taken' : 'Started'}</span>
         <span class="time-value">{clockTime(e.Start)}</span>
       </TimeInput>
       {#if (e.Type === 'Sleep' || e.Type === 'NightWaking') && e.End != null}
@@ -139,9 +139,9 @@
       {@render choices('Woke up', moods.map(m => [m, m]), e.WakeMood, v => set({ WakeMood: v as WakeMood | null }))}
     {:else if e.Type === 'NightWaking'}
       {@render choices('Back to sleep by', settleChoices(), e.SettledBy, v => set({ SettledBy: v as SettledBy | null }))}
-    {:else if e.Type === 'Feed' && e.FeedKind === 'Bottle'}
-      <NumberStepper label="Amount" name="Bottle ounces" unit="oz" value={e.BottleOz ?? 0} onset={oz => set({ BottleOz: oz })}
-        onstep={d => set({ BottleOz: Math.max(0, (e.BottleOz ?? 0) + d / 2) })} />
+    {:else if e.Type === 'Pump' || e.FeedKind === 'Bottle'}
+      <NumberStepper label="Amount" name="Bottle ounces" unit="oz" value={e.BottleOz ?? 0} step={0.5}
+        onset={oz => set({ BottleOz: oz })} />
     {:else if e.Type === 'Feed'}
       <SideTimes feed={e} {now} />
       {@render choices('Started on', sides.map(s => [s, s]), e.StartSide, v => set({ StartSide: v as Side | null }))}
@@ -163,7 +163,7 @@
     {/if}
 
     <div class="group">
-      <div class="eyebrow">Note</div>
+      <div class="eyebrow">{e.Type === 'Medicine' ? 'What Mom took' : 'Note'}</div>
       <textarea rows="2" aria-label="Note" value={e.Text} onchange={ev => set({ Text: ev.currentTarget.value.trim() })}
         placeholder="Add a note"></textarea>
     </div>

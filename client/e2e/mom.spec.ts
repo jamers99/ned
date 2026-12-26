@@ -72,6 +72,53 @@ test("Insights averages Mom's week against the one before", async ({ app, page }
   await expect(total(app)).toHaveText('32 oz');
 });
 
+test('a medicine is typed once, then offered again', async ({ app, page }) => {
+  const card = page.getByRole('button', { name: /^Meds & vitamins/ });
+  const what = page.getByRole('textbox', { name: 'Medicine', exact: true });
+  await expect(card).toContainText('5h 40m ago · Prenatal vitamin');
+  await card.click();
+  await expect(what).toBeFocused();
+  await expect(app.button('Ibuprofen 400mg')).toBeVisible();
+  await what.fill('Vitamin D');
+  await app.button('Save').click();
+  await expect(card).toContainText('just now · Vitamin D');
+
+  await card.click();
+  await what.fill('vit');
+  await app.button('Vitamin D').click();
+  await expect(what).toHaveValue('Vitamin D');
+  await app.pickTime('Medicine time', '09:00');
+  await app.button('Save').click();
+  await app.button('Day').click();
+  await expect(page.locator('.event', { hasText: 'Vitamin D' })).toHaveCount(2);
+
+  // The baby's notes and Mom's medicines are offered apart.
+  await app.button('Home').click();
+  await app.button('Note').click();
+  await expect(app.button('Vitamin D')).toHaveCount(0);
+});
+
+test("a pump starts from last time's amount, and Day lists it", async ({ app, page }) => {
+  const card = page.getByRole('button', { name: /^Pump/ });
+  await expect(card).toContainText('2h 15m ago · 4.5 oz');
+  await card.click();
+  await app.button('Amount more').click();
+  await app.pickTime('Pumped at', '12:30');
+  await app.button('Save').click();
+  await expect(card).toContainText('30m ago · 5 oz');
+
+  await app.button('Day').click();
+  const row = page.locator('.event', { hasText: 'Pumped · 5 oz' });
+  await expect(row).toContainText('12:30 PM');
+  await expect(page.locator('.total').filter({ hasText: 'feeds' })).toContainText('3 feeds');
+  await row.click();
+  await page.getByLabel('Bottle ounces').fill('4.1');
+  await page.getByLabel('Bottle ounces').press('Enter');
+  await app.button('Amount less').click();
+  await app.done();
+  await expect(page.getByText('Pumped · 3.6 oz')).toBeVisible();
+});
+
 test.describe('a night', () => {
   test.use({ startAt: at(18, '21:00') });
 

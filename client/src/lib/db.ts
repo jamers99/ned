@@ -2,7 +2,7 @@ import Dexie, { type EntityTable, type Table } from 'dexie';
 
 // Rows mirror the server entities. Times are epoch milliseconds locally and ISO strings on the wire.
 
-export type EventType = 'Sleep' | 'NightWaking' | 'Feed' | 'Solids' | 'Note' | 'Diaper' | 'Water';
+export type EventType = 'Sleep' | 'NightWaking' | 'Feed' | 'Solids' | 'Note' | 'Diaper' | 'Water' | 'Pump' | 'Medicine';
 export type SleepLocation = 'Crib' | 'Contact' | 'OnTheGo';
 export type SleepOnset = 'Own' | 'Fed' | 'Rocked' | 'Held';
 export type WakeMood = 'Happy' | 'Fussy' | 'Crying';
@@ -39,11 +39,13 @@ export interface BabyEvent extends Synced {
   StartSide: Side | null;
   ActiveSide: Side | null;
   ActiveSince: number | null;
+  /** A bottle feed, or what Mom pumped. */
   BottleOz: number | null;
   Foods: string[];
   SolidAmount: SolidAmount | null;
   DiaperKind: DiaperKind | null;
   WaterOz: number | null;
+  /** A note on any entry. A Note or a Medicine is nothing but this. */
   Text: string;
 }
 

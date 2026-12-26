@@ -2,6 +2,7 @@
   import { baby } from '../lib/baby.svelte.ts';
   import HeaderButtons from '../components/HeaderButtons.svelte';
   import Icon from '../components/Icon.svelte';
+  import LogCard from '../components/LogCard.svelte';
   import TodayStrip from '../components/TodayStrip.svelte';
   import type { BabyEvent } from '../lib/db.ts';
   import { startRunning } from '../lib/actions.ts';
@@ -13,7 +14,7 @@
     type SleepTargets
   } from '../lib/sleep.ts';
   import { clock, stillAsleep } from '../lib/state.svelte.ts';
-  import { clockShort, clock as clockTime, duration, longDate, minute, stopwatch } from '../lib/time.ts';
+  import { ago, clockShort, clock as clockTime, duration, longDate, minute, stopwatch } from '../lib/time.ts';
 
   // Sleep and feeds weigh the same here: two big buttons, each opening its drawer and showing when it's running.
   let { events, targets, trackDiapers }: { events: BabyEvent[]; targets: SleepTargets; trackDiapers: boolean } = $props();
@@ -38,7 +39,6 @@
   const lastFeed = $derived(events.filter(e => e.Type === 'Feed' && e.End != null).at(-1));
   const lastSolids = $derived(events.filter(e => e.Type === 'Solids').at(-1));
   const lastDiaper = $derived(events.filter(e => e.Type === 'Diaper').at(-1));
-  const ago = (at: number) => (now - at < minute ? 'just now' : `${duration(now - at)} ago`);
 
   // One tap starts the sleep at now; the drawer that opens can move its start earlier, like Feed's.
   async function sleepTapped() {
@@ -126,7 +126,7 @@
       <span class="action-state">
         {#if feeding}
           <span class="live"></span>{stopwatch(nursedSeconds(feeding, now) * 1000)} · {feeding.ActiveSide ?? 'paused'}
-        {:else if lastFeed}Fed {ago(lastFeed.Start)}
+        {:else if lastFeed}Fed {ago(lastFeed.Start, now)}
         {:else}Nursing or bottle{/if}
       </span>
     </button>
@@ -134,28 +134,14 @@
 
   <!-- Solids says when she last ate, and Diaper (if tracked) when she was last changed. A note is rare, so it
        gets a small square beside them. -->
-  <div class="more" class:compact={trackDiapers}>
-    <button class="card log solids" onclick={() => open({ kind: 'solids' })}>
-      <Icon name="bowl" stroke="var(--terra-text)" />
-      <span class="log-text">
-        <span class="log-label">Solids</span>
-        {#if lastSolids}
-          <span class="log-meta">Ate {ago(lastSolids.Start)}{lastSolids.Foods.length ? ` · ${lastSolids.Foods.join(', ')}` : ''}</span>
-        {/if}
-      </span>
-    </button>
+  <div class="more">
+    <LogCard class="solids" icon="bowl" stroke="var(--terra-text)" label="Solids" stacked={trackDiapers}
+      meta={lastSolids && `Ate ${ago(lastSolids.Start, now)}${lastSolids.Foods.length ? ` · ${lastSolids.Foods.join(', ')}` : ''}`}
+      onclick={() => open({ kind: 'solids' })} />
     {#if trackDiapers}
-      <button class="card log diaper" onclick={() => open({ kind: 'diaper' })}>
-        <Icon name="diaper" stroke="var(--muted)" />
-        <span class="log-text">
-          <span class="log-label">Diaper</span>
-          {#if lastDiaper}
-            <span class="log-meta">
-              {lastDiaper.DiaperKind ? `${diaperText[lastDiaper.DiaperKind]} · ${ago(lastDiaper.Start)}` : `Changed ${ago(lastDiaper.Start)}`}
-            </span>
-          {/if}
-        </span>
-      </button>
+      <LogCard class="diaper" icon="diaper" label="Diaper" stacked
+        meta={lastDiaper && (lastDiaper.DiaperKind ? `${diaperText[lastDiaper.DiaperKind]} · ${ago(lastDiaper.Start, now)}` : `Changed ${ago(lastDiaper.Start, now)}`)}
+        onclick={() => open({ kind: 'diaper' })} />
     {/if}
     <button class="card note" aria-label="Note" onclick={() => open({ kind: 'note' })}>
       <Icon name="pencil" stroke="var(--terra-text)" />
@@ -351,70 +337,11 @@
     gap: 10px;
   }
 
-  .log {
-    flex: 1;
-    min-width: 0;
-    min-height: 64px;
-    padding: 10px 18px;
-    border-radius: 22px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    text-align: left;
-  }
-
   .note {
     width: 64px;
     border-radius: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
-  }
-
-  .log:active,
-  .note:active {
-    transform: scale(0.97);
-  }
-
-  .log-text {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-
-  .log-label {
-    font-size: 15px;
-    font-weight: 800;
-  }
-
-  .log-meta {
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* With diapers, two cards share the row: the icon sits above the text, which gets two lines. */
-  .compact .log {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
-    padding: 12px 14px;
-  }
-
-  .compact .log-text {
-    align-self: stretch;
-  }
-
-  .compact .log-meta {
-    white-space: normal;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    -webkit-box-orient: vertical;
   }
 </style>

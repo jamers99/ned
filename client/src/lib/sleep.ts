@@ -33,6 +33,8 @@ export function isNightTime(ms: number, targets: Pick<SleepTargets, 'NightStartM
 
 const isSleep = (e: BabyEvent) => e.Type === 'Sleep' && !e.Deleted;
 const isNap = (e: BabyEvent) => isSleep(e) && !e.IsNight;
+/** Logged on the Mom tab: about her, not the baby. */
+export const isMoms = (e: BabyEvent) => ['Water', 'Pump', 'Medicine'].includes(e.Type);
 export const byStart = (a: BabyEvent, b: BabyEvent) => a.Start - b.Start;
 
 export function latestRunning(events: BabyEvent[], type: BabyEvent['Type']): BabyEvent | undefined {
@@ -199,9 +201,9 @@ export interface DayTimeline {
  */
 export function dayTimeline(events: BabyEvent[], dayStart: number, now: number): DayTimeline {
   const nights = events.filter(e => isSleep(e) && e.IsNight);
-  // Mom's water keeps its own calendar day, so Day's total matches the Mom tab's.
+  // What Mom logs for herself keeps its own calendar day, so Day's water matches the Mom tab's.
   const nightAround = (e: BabyEvent) =>
-    e.Type === 'Sleep' || e.Type === 'Water' ? undefined : nights.find(n => e.Start >= n.Start && e.Start < (n.End ?? now));
+    e.Type === 'Sleep' || isMoms(e) ? undefined : nights.find(n => e.Start >= n.Start && e.Start < (n.End ?? now));
   // Tonight shows on today while it runs, even before midnight, so it's on the page Day opens to. It still
   // counts toward its morning, so it (and what happened in it) stays out of today's totals until then.
   const shownOn = (e: BabyEvent) =>

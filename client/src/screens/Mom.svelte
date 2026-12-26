@@ -2,21 +2,26 @@
   import BarChart from '../components/BarChart.svelte';
   import HeaderButtons from '../components/HeaderButtons.svelte';
   import Icon from '../components/Icon.svelte';
+  import LogCard from '../components/LogCard.svelte';
   import NumberStepper from '../components/NumberStepper.svelte';
   import TimeInput from '../components/TimeInput.svelte';
   import { addEvent, deleteEvent, updateEvent, updateSettings } from '../lib/actions.ts';
   import type { BabyEvent } from '../lib/db.ts';
   import { appear } from '../lib/motion.ts';
+  import { open } from '../lib/nav.svelte.ts';
   import { clock } from '../lib/state.svelte.ts';
-  import { clock as clockTime, startBefore, startOfDay } from '../lib/time.ts';
+  import { ago, clock as clockTime, startBefore, startOfDay } from '../lib/time.ts';
   import { ounces, waterByDay, waterIn } from '../lib/water.ts';
 
-  // Mom's own tab: water for now. One tap logs a bottle, and everything about it is set right here, with no
-  // sheet to open.
+  // Mom's own tab. Water comes first: one tap logs a bottle, and everything about it is set right here, with no
+  // sheet to open. What she took and what she pumped sit quietly below.
   let { events, bottleOz }: { events: BabyEvent[]; bottleOz: number } = $props();
 
   const today = $derived(startOfDay(clock.now));
   const water = $derived(waterIn(events, today));
+
+  const medicine = $derived(events.filter(e => e.Type === 'Medicine').at(-1));
+  const pump = $derived(events.filter(e => e.Type === 'Pump').at(-1));
 
   // The entry being fixed stays the same one, even when its new time puts it behind another.
   let fixing = $state<string | null>(null);
@@ -79,6 +84,13 @@
     <Icon name="bottle" size={30} width={1.8} />
     Add {bottleOz} oz
   </button>
+
+  <div class="more">
+    <LogCard icon="pill" label="Meds & vitamins" stacked meta={medicine && `${ago(medicine.Start, clock.now)} · ${medicine.Text || 'Medicine'}`}
+      onclick={() => open({ kind: 'medicine' })} />
+    <LogCard icon="pump" label="Pump" stacked meta={pump && `${ago(pump.Start, clock.now)} · ${pump.BottleOz ?? 0} oz`}
+      onclick={() => open({ kind: 'pump' })} />
+  </div>
 
   <section class="card week">
     <div class="serif title">This week <span class="label">oz a day</span></div>
@@ -145,6 +157,11 @@
     gap: 12px;
     font-size: 26px;
     font-weight: 600;
+  }
+
+  .more {
+    display: flex;
+    gap: 10px;
   }
 
   .week {

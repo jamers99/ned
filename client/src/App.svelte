@@ -16,6 +16,7 @@
   import Insights from './screens/Insights.svelte';
   import Mom from './screens/Mom.svelte';
   import NoteSheet from './screens/NoteSheet.svelte';
+  import PumpSheet from './screens/PumpSheet.svelte';
   import Settings from './screens/Settings.svelte';
   import SignIn from './screens/SignIn.svelte';
   import Welcome from './screens/Welcome.svelte';
@@ -79,7 +80,11 @@
     {:else if overlay?.kind === 'solids'}
       <Solids />
     {:else if overlay?.kind === 'note'}
-      <NoteSheet />
+      <NoteSheet type="Note" />
+    {:else if overlay?.kind === 'medicine'}
+      <NoteSheet type="Medicine" />
+    {:else if overlay?.kind === 'pump'}
+      <PumpSheet {events} />
     {:else if overlay?.kind === 'diaper'}
       <DiaperSheet />
     {:else if overlay?.kind === 'woke'}

@@ -61,6 +61,13 @@ test('day colors', async ({ app, page }) => {
   await app.button('Change').click();
   await app.button('Bottle size').click();
   await shot('mom-change');
+  await page.getByRole('button', { name: /^Meds/ }).click();
+  await shot('medicine');
+  await app.button('Prenatal vitamin').click();
+  await app.button('Save').click();
+  await page.getByRole('button', { name: /^Pump/ }).click();
+  await shot('pump');
+  await app.button('Save').click();
 
   await app.button('Day').click();
   await shot('day');
