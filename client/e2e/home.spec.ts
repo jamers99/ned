@@ -35,6 +35,12 @@ test.describe('signed in', () => {
     await expect(page.locator('.overlay')).toContainText('Settings');
     await app.button('Close').click();
 
+    await app.button('Mom').click();
+    await expect(page.locator('.header-buttons button')).toHaveCount(3);
+    await expect(page.locator('.header-buttons button').nth(0)).toHaveAccessibleName(/^Not synced/);
+    await expect(page.locator('.header-buttons button').nth(1)).toHaveAccessibleName('Bottle size');
+    await expect(page.locator('.header-buttons button').nth(2)).toHaveAccessibleName('Settings');
+
     await app.button('Day').click();
     await expect(cloud).toHaveCount(0);
   });

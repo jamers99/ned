@@ -1,5 +1,6 @@
 <script lang="ts">
   import BarChart from '../components/BarChart.svelte';
+  import HeaderButtons from '../components/HeaderButtons.svelte';
   import Icon from '../components/Icon.svelte';
   import NumberStepper from '../components/NumberStepper.svelte';
   import TimeInput from '../components/TimeInput.svelte';
@@ -40,7 +41,18 @@
 </script>
 
 <div class="screen" in:appear|global>
-  <h1 class="serif">Mom</h1>
+  <header class="screen-header">
+    <h1 class="serif">Mom</h1>
+    <HeaderButtons>
+      <button class="round-button" aria-label="Bottle size" aria-expanded={sizing} onclick={() => (sizing = !sizing)}>
+        <Icon name="bottle" size={20} />
+      </button>
+    </HeaderButtons>
+  </header>
+  {#if sizing}
+    <NumberStepper label="Bottle size" name="Bottle ounces" unit="oz" value={bottleOz}
+      onset={oz => updateSettings({ WaterOz: Math.max(1, oz) })} />
+  {/if}
 
   <section class="card water">
     <div class="label">Water today</div>
@@ -63,20 +75,10 @@
     {/if}
   </section>
 
-  <!-- The bottle's size is set on the button that adds it: once, and rarely again. -->
-  <div class="bottle">
-    <button class="add serif" onclick={drink}>
-      <Icon name="bottle" size={30} width={1.8} />
-      Add {bottleOz} oz
-    </button>
-    <button class="size" aria-label="Bottle size" aria-expanded={sizing} onclick={() => (sizing = !sizing)}>
-      <Icon name="pencil" size={20} />
-    </button>
-  </div>
-  {#if sizing}
-    <NumberStepper label="Bottle size" name="Bottle ounces" unit="oz" value={bottleOz}
-      onset={oz => updateSettings({ WaterOz: Math.max(1, oz) })} />
-  {/if}
+  <button class="add serif" onclick={drink}>
+    <Icon name="bottle" size={30} width={1.8} />
+    Add {bottleOz} oz
+  </button>
 
   <section class="card week">
     <div class="serif title">This week <span class="label">oz a day</span></div>
@@ -132,31 +134,17 @@
     align-self: flex-end;
   }
 
-  .bottle {
-    display: flex;
+  .add {
+    min-height: 120px;
+    border: 0;
     border-radius: 30px;
     background: var(--water);
-  }
-
-  .bottle button {
-    border: 0;
-    background: none;
     display: flex;
     align-items: center;
     justify-content: center;
-  }
-
-  .add {
-    flex: 1;
-    min-height: 120px;
-    padding-left: 64px;
     gap: 12px;
     font-size: 26px;
     font-weight: 600;
-  }
-
-  .size {
-    width: 64px;
   }
 
   .week {
