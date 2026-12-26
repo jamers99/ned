@@ -30,6 +30,7 @@
     Sleep: 'Sleep', NightWaking: 'Night waking', Feed: 'Feed', Solids: 'Solids', Note: 'Note', Diaper: 'Diaper',
     Water: 'Water', Pump: 'Pump', Medicine: 'Medicine'
   };
+  const startLabels: Partial<typeof titles> = { Sleep: 'Fell asleep', Diaper: 'Changed', Water: 'Drank', Medicine: 'Taken' };
   const moods: WakeMood[] = ['Happy', 'Fussy', 'Crying'];
   const sides: Side[] = ['Left', 'Right'];
 
@@ -101,7 +102,7 @@
 
     <div class="times">
       <TimeInput class="time" value={e.Start} onchange={setStart} label="Start time">
-        <span class="time-label">{e.Type === 'Sleep' ? 'Fell asleep' : e.Type === 'Diaper' ? 'Changed' : e.Type === 'Water' ? 'Drank' : e.Type === 'Medicine' ? 'Taken' : 'Started'}</span>
+        <span class="time-label">{startLabels[e.Type] ?? 'Started'}</span>
         <span class="time-value">{clockTime(e.Start)}</span>
       </TimeInput>
       {#if (e.Type === 'Sleep' || e.Type === 'NightWaking') && e.End != null}
@@ -139,8 +140,8 @@
       {@render choices('Woke up', moods.map(m => [m, m]), e.WakeMood, v => set({ WakeMood: v as WakeMood | null }))}
     {:else if e.Type === 'NightWaking'}
       {@render choices('Back to sleep by', settleChoices(), e.SettledBy, v => set({ SettledBy: v as SettledBy | null }))}
-    {:else if e.Type === 'Pump' || e.FeedKind === 'Bottle'}
-      <NumberStepper label="Amount" name="Bottle ounces" unit="oz" value={e.BottleOz ?? 0} step={0.5}
+    {:else if e.Type === 'Water' || e.Type === 'Pump' || e.FeedKind === 'Bottle'}
+      <NumberStepper label="Amount" name="Ounces" unit="oz" value={e.BottleOz ?? 0} step={0.5}
         onset={oz => set({ BottleOz: oz })} />
     {:else if e.Type === 'Feed'}
       <SideTimes feed={e} {now} />
@@ -158,8 +159,6 @@
         v => set({ SolidAmount: v as SolidAmount | null }))}
     {:else if e.Type === 'Diaper'}
       {@render choices('Diaper', Object.entries(diaperText), e.DiaperKind, v => set({ DiaperKind: v as DiaperKind | null }))}
-    {:else if e.Type === 'Water'}
-      <NumberStepper label="Amount" name="Water ounces" unit="oz" value={e.WaterOz ?? 0} onset={oz => set({ WaterOz: oz })} />
     {/if}
 
     <div class="group">

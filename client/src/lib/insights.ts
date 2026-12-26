@@ -29,7 +29,7 @@ function loggedNights(events: BabyEvent[]): Night[] {
 const wakingsIn = (night: Night, events: BabyEvent[]) => night.pieces.flatMap(piece => wakingsDuring(piece, events));
 
 /** Rounds to one decimal place, for the numbers Insights shows. */
-const tenths = (n: number) => Math.round(n * 10) / 10;
+export const tenths = (n: number) => Math.round(n * 10) / 10;
 
 function median(values: number[]): number {
   const sorted = [...values].sort((a, b) => a - b);

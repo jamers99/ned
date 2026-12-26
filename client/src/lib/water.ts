@@ -1,14 +1,13 @@
 import type { BabyEvent } from './db.ts';
+import { tenths } from './insights.ts';
 import { addDays, startOfDay } from './time.ts';
 
 // Mom's water. Each entry keeps the ounces it was logged with, so a new bottle size never changes past days.
 
-const tenths = (n: number) => Math.round(n * 10) / 10;
-
 export const waterIn = (events: BabyEvent[], from: number, to = Infinity) =>
   events.filter(e => e.Type === 'Water' && !e.Deleted && e.Start >= from && e.Start < to);
 
-export const ounces = (water: BabyEvent[]) => tenths(water.reduce((sum, e) => sum + (e.WaterOz ?? 0), 0));
+export const ounces = (water: BabyEvent[]) => tenths(water.reduce((sum, e) => sum + (e.BottleOz ?? 0), 0));
 
 /** Ounces on each of the last seven days, today last. */
 export function waterByDay(events: BabyEvent[], now: number): { label: string; value: number }[] {

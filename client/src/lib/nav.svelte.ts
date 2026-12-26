@@ -9,8 +9,7 @@ export type Overlay = (
   | { kind: 'wakeWindow' }
   | { kind: 'feed' }
   | { kind: 'solids' }
-  | { kind: 'note' }
-  | { kind: 'medicine' }
+  | { kind: 'note'; type?: 'Medicine' }
   | { kind: 'pump' }
   | { kind: 'diaper' }
   | { kind: 'woke'; guid: string }
@@ -36,7 +35,7 @@ export function showTab(tab: Tab) {
 
 // Overlays sit on one history entry, so the Android back gesture closes them.
 export function open(overlay: Overlay) {
-  if (overlay.kind === 'note' || overlay.kind === 'medicine') holdKeyboard();
+  if (overlay.kind === 'note') holdKeyboard();
   if (nav.overlay) history.replaceState({ overlay: true }, '');
   else history.pushState({ overlay: true }, '');
   nav.overlay = overlay;

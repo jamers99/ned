@@ -13,7 +13,7 @@ const common = ['Guid', 'ModifiedAt', 'Deleted', 'LoggedBy'];
 export const fields: Record<SyncedTable, string[]> = {
   events: [...common, 'Type', 'Start', 'End', 'IsNight', 'SleepLocation', 'SleepOnset', 'WakeMood', 'SettledBy',
     'FeedKind', 'LeftSeconds', 'RightSeconds', 'StartSide', 'ActiveSide', 'ActiveSince', 'BottleOz', 'Foods',
-    'SolidAmount', 'DiaperKind', 'WaterOz', 'Text'],
+    'SolidAmount', 'DiaperKind', 'Text'],
   growth: [...common, 'MeasuredAt', 'WeightKg', 'LengthCm', 'HeadCm'],
   foods: [...common, 'Name', 'Category', 'LastUsedAt', 'UseCount'],
   settings: [...common, 'NapsPerDay', 'NapWakeWindowMinutes', 'BedtimeWakeWindowMinutes', 'NightStartMinutes',

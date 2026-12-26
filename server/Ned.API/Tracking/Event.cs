@@ -52,7 +52,7 @@ public partial class Event : ISynced
     [Property<DataTypes.DateTime>("Active since", Description = "When the active side started its current run.")]
     public partial DateTimeOffset? ActiveSince { get; set; }
 
-    [Property<DataTypes.Decimal>("Bottle (oz)", Description = "A bottle feed, or what Mom pumped.")]
+    [Property<DataTypes.Decimal>("Bottle (oz)", Description = "A bottle feed, or what Mom drank or pumped.")]
     public partial decimal? BottleOz { get; set; }
 
     [Property<DataTypes.MultilineText>("Foods", Description = "Solids only. One food name per line.")]
@@ -63,9 +63,6 @@ public partial class Event : ISynced
 
     [Property<DataTypes.Enum>("Diaper", Description = "Diaper only: wet, dirty, or both.")]
     public partial DiaperKind? DiaperKind { get; set; }
-
-    [Property<DataTypes.Decimal>("Water (oz)", Description = "Water only: how much Mom drank.")]
-    public partial decimal? WaterOz { get; set; }
 
     [Property<DataTypes.MultilineText>("Note")]
     public partial string Text { get; set; }

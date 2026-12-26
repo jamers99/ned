@@ -8,7 +8,7 @@
   // The top right of Home and Mom: the sync cloud, a tab's own button if it has one, then Settings.
   let { children }: { children?: Snippet } = $props();
 
-  // A quiet cloud beside Settings that only stands out when the other phone may be missing something.
+  // The cloud stays quiet, and only stands out when the other phone may be missing something.
   const unpushed = live(oldestUnpushed, null);
   const stale = $derived(syncIsStale(unpushed.value, clock.now));
   const synced = $derived(lastSyncedText(clock.now));

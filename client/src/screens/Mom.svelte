@@ -25,13 +25,13 @@
 
   // The entry being fixed stays the same one, even when its new time puts it behind another.
   let fixing = $state<string | null>(null);
-  const last = $derived(events.find(e => e.Guid === fixing) ?? water.at(-1));
+  const last = $derived(events.find(e => e.Guid === fixing) ?? water.findLast(e => e.Start <= Date.now()));
   let sizing = $state(false);
 
   function drink() {
     const at = Date.now();
     fixing = null;
-    void addEvent({ Type: 'Water', Start: at, End: at, WaterOz: bottleOz });
+    void addEvent({ Type: 'Water', Start: at, End: at, BottleOz: bottleOz });
   }
 
   function undo(entry: BabyEvent) {
@@ -55,8 +55,8 @@
     </HeaderButtons>
   </header>
   {#if sizing}
-    <NumberStepper label="Bottle size" name="Bottle ounces" unit="oz" value={bottleOz}
-      onset={oz => updateSettings({ WaterOz: Math.max(1, oz) })} />
+    <NumberStepper label="Bottle size" name="Bottle ounces" unit="oz" value={bottleOz} min={1}
+      onset={oz => updateSettings({ WaterOz: oz })} />
   {/if}
 
   <section class="card water">
@@ -72,8 +72,8 @@
       {/if}
     </div>
     {#if last && fixing}
-      <NumberStepper label="Amount" name="Last ounces" unit="oz" value={last.WaterOz ?? 0}
-        onset={oz => updateEvent(last.Guid, { WaterOz: oz })} />
+      <NumberStepper label="Amount" name="Last ounces" unit="oz" value={last.BottleOz ?? 0}
+        onset={oz => updateEvent(last.Guid, { BottleOz: oz })} />
       <TimeInput class="pill" value={last.Start} onchange={t => setTime(last, t)} label="Last at">
         At {clockTime(last.Start)}
       </TimeInput>
@@ -87,7 +87,7 @@
 
   <div class="more">
     <LogCard icon="pill" label="Meds & vitamins" stacked meta={medicine && `${ago(medicine.Start, clock.now)} · ${medicine.Text || 'Medicine'}`}
-      onclick={() => open({ kind: 'medicine' })} />
+      onclick={() => open({ kind: 'note', type: 'Medicine' })} />
     <LogCard icon="pump" label="Pump" stacked meta={pump && `${ago(pump.Start, clock.now)} · ${pump.BottleOz ?? 0} oz`}
       onclick={() => open({ kind: 'pump' })} />
   </div>

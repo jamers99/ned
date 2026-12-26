@@ -19,6 +19,10 @@ test('one tap logs a bottle, and Undo takes it back', async ({ app, page }) => {
 test('a new bottle size counts from now on, and leaves earlier ones alone', async ({ app, page }) => {
   await app.button('Bottle size').click();
   const size = page.getByLabel('Bottle ounces');
+  // Less than an ounce isn't a bottle, so the box goes back.
+  await size.fill('0');
+  await size.press('Enter');
+  await expect(size).toHaveValue('16');
   await size.fill('24.9');
   await size.press('Enter');
   await app.button('Bottle size less').click();
@@ -59,8 +63,8 @@ test("Mom's water is in Day's list and total, and opens to edit", async ({ app, 
   await page.getByText('Water · 16 oz').last().click();
   await app.button('Amount more').click();
   await app.done();
-  await expect(page.getByText('Water · 17 oz')).toBeVisible();
-  await expect(tile).toContainText('49 oz');
+  await expect(page.getByText('Water · 16.5 oz')).toBeVisible();
+  await expect(tile).toContainText('48.5 oz');
 });
 
 test("Insights averages Mom's week against the one before", async ({ app, page }) => {
@@ -112,8 +116,8 @@ test("a pump starts from last time's amount, and Day lists it", async ({ app, pa
   await expect(row).toContainText('12:30 PM');
   await expect(page.locator('.total').filter({ hasText: 'feeds' })).toContainText('3 feeds');
   await row.click();
-  await page.getByLabel('Bottle ounces').fill('4.1');
-  await page.getByLabel('Bottle ounces').press('Enter');
+  await page.getByLabel('Ounces', { exact: true }).fill('4.1');
+  await page.getByLabel('Ounces', { exact: true }).press('Enter');
   await app.button('Amount less').click();
   await app.done();
   await expect(page.getByText('Pumped · 3.6 oz')).toBeVisible();

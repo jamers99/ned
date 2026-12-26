@@ -8,7 +8,7 @@ const at = (dayOfMonth: number, time: string) => {
   return new Date(2026, 9, dayOfMonth, h, m).getTime();
 };
 const drink = (dayOfMonth: number, time: string, oz = 16.9) =>
-  newEvent({ Type: 'Water', Start: at(dayOfMonth, time), End: at(dayOfMonth, time), WaterOz: oz });
+  newEvent({ Type: 'Water', Start: at(dayOfMonth, time), End: at(dayOfMonth, time), BottleOz: oz });
 const now = at(18, '13:00');
 
 describe("Mom's water", () => {
@@ -33,8 +33,8 @@ describe("Mom's water", () => {
     const night = newEvent({ Type: 'Sleep', IsNight: true, Start: at(17, '20:00'), End: at(18, '6:00') });
     const events = [night, drink(17, '22:00', 10), drink(18, '2:00', 12)];
     const shown = (day: number) => JSON.stringify(dayTimeline(events, at(day, '0:00'), now).rows);
-    expect(shown(17)).toContain('"WaterOz":10');
-    expect(shown(18)).toContain('"WaterOz":12');
-    expect(shown(18)).not.toContain('"WaterOz":10');
+    expect(shown(17)).toContain('"BottleOz":10');
+    expect(shown(18)).toContain('"BottleOz":12');
+    expect(shown(18)).not.toContain('"BottleOz":10');
   });
 });

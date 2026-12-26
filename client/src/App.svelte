@@ -80,9 +80,7 @@
     {:else if overlay?.kind === 'solids'}
       <Solids />
     {:else if overlay?.kind === 'note'}
-      <NoteSheet type="Note" />
-    {:else if overlay?.kind === 'medicine'}
-      <NoteSheet type="Medicine" />
+      <NoteSheet type={overlay.type} />
     {:else if overlay?.kind === 'pump'}
       <PumpSheet {events} />
     {:else if overlay?.kind === 'diaper'}

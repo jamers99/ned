@@ -54,7 +54,7 @@ export function describe(e: BabyEvent, now: number): { label: string; meta: stri
     case 'Diaper':
       return { label: e.DiaperKind ? `Diaper · ${diaperText[e.DiaperKind].toLowerCase()}` : 'Diaper', meta: withNote(''), time };
     case 'Water':
-      return { label: `Water · ${e.WaterOz ?? 0} oz`, meta: withNote('Mom'), time };
+      return { label: `Water · ${e.BottleOz ?? 0} oz`, meta: withNote('Mom'), time };
     case 'Pump':
       return { label: `Pumped · ${e.BottleOz ?? 0} oz`, meta: withNote('Mom'), time };
     case 'Medicine':

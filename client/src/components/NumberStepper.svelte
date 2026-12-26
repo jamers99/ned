@@ -1,7 +1,7 @@
 <script lang="ts">
   // A number to step up and down, or tap and type.
   let {
-    label, name, unit, value, step = 1, onset, onstep = direction => onset(tenths(Math.max(0, value + direction * step)))
+    label, name, unit, value, step = 1, min = 0, onset, onstep = direction => onset(hundredths(Math.max(min, value + direction * step)))
   }: {
     label: string;
     /** What the typed number is, for screen readers: "Left minutes". */
@@ -9,20 +9,23 @@
     unit: string;
     value: number;
     step?: number;
+    min?: number;
     onset: (value: number) => void;
     onstep?: (direction: number) => void;
   } = $props();
 
   // Steps and typed decimals (a 16.9 oz bottle) stay clean of floating-point noise.
-  const tenths = (n: number) => Math.round(n * 10) / 10;
+  const hundredths = (n: number) => Math.round(n * 100) / 100;
 
   // While the number is being typed it holds still, so a running timer's tick doesn't overwrite it.
   let held = $state<number | null>(null);
 
   function typed(input: HTMLInputElement) {
     const number = Number.parseFloat(input.value.replace(',', '.'));
-    if (Number.isFinite(number) && number >= 0 && number <= 240) onset(tenths(number));
-    else input.value = String(held ?? value);
+    const valid = Number.isFinite(number) && number >= min && number <= 240;
+    // The box shows what was saved: the rounded number, or the one before if this isn't one.
+    input.value = String(valid ? hundredths(number) : value);
+    if (valid) onset(hundredths(number));
   }
 
   function focus(input: HTMLInputElement) {

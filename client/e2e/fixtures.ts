@@ -17,7 +17,7 @@ function event(fields: Partial<BabyEvent> & Pick<BabyEvent, 'Type' | 'Start'>): 
   return {
     ...synced, Guid: crypto.randomUUID(), End: fields.Start, IsNight: false, SleepLocation: null, SleepOnset: null,
     WakeMood: null, SettledBy: null, FeedKind: null, LeftSeconds: 0, RightSeconds: 0, StartSide: null,
-    ActiveSide: null, ActiveSince: null, BottleOz: null, Foods: [], SolidAmount: null, DiaperKind: null, WaterOz: null, Text: '', ...fields
+    ActiveSide: null, ActiveSince: null, BottleOz: null, Foods: [], SolidAmount: null, DiaperKind: null, Text: '', ...fields
   };
 }
 
@@ -49,10 +49,10 @@ function history(): BabyEvent[] {
   // Mom's water (a week and a half, and two bottles so far today), and what she took and pumped.
   const bottles = [3, 4, 3, 4, 5, 3, 4, 5, 4, 5];
   for (const [i, count] of bottles.entries())
-    for (let k = 0; k < count; k++) events.push(event({ Type: 'Water', Start: at(8 + i, `${8 + k * 3}:20`), WaterOz: 16 }));
+    for (let k = 0; k < count; k++) events.push(event({ Type: 'Water', Start: at(8 + i, `${8 + k * 3}:20`), BottleOz: 16 }));
   events.push(
-    event({ Type: 'Water', Start: at(18, '07:15'), WaterOz: 16 }),
-    event({ Type: 'Water', Start: at(18, '11:20'), WaterOz: 16 }),
+    event({ Type: 'Water', Start: at(18, '07:15'), BottleOz: 16 }),
+    event({ Type: 'Water', Start: at(18, '11:20'), BottleOz: 16 }),
     event({ Type: 'Medicine', Start: at(17, '08:00'), Text: 'Ibuprofen 400mg' }),
     event({ Type: 'Medicine', Start: at(18, '07:20'), Text: 'Prenatal vitamin' }),
     event({ Type: 'Pump', Start: at(18, '10:45'), BottleOz: 4.5 })

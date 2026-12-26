@@ -39,12 +39,11 @@ export interface BabyEvent extends Synced {
   StartSide: Side | null;
   ActiveSide: Side | null;
   ActiveSince: number | null;
-  /** A bottle feed, or what Mom pumped. */
+  /** Ounces: a bottle feed, or what Mom drank or pumped. */
   BottleOz: number | null;
   Foods: string[];
   SolidAmount: SolidAmount | null;
   DiaperKind: DiaperKind | null;
-  WaterOz: number | null;
   /** A note on any entry. A Note or a Medicine is nothing but this. */
   Text: string;
 }
