@@ -63,13 +63,16 @@
     {/if}
   </section>
 
-  <button class="add serif" onclick={drink}>
-    <Icon name="bottle" size={30} width={1.8} />
-    Add {bottleOz} oz
-  </button>
-
-  <!-- Set once and rarely again, so it stays tucked behind its pill. -->
-  <button class="pill size" aria-expanded={sizing} onclick={() => (sizing = !sizing)}>Bottle size</button>
+  <!-- The bottle's size is set on the button that adds it: once, and rarely again. -->
+  <div class="bottle">
+    <button class="add serif" onclick={drink}>
+      <Icon name="bottle" size={30} width={1.8} />
+      Add {bottleOz} oz
+    </button>
+    <button class="size" aria-label="Bottle size" aria-expanded={sizing} onclick={() => (sizing = !sizing)}>
+      <Icon name="pencil" size={20} />
+    </button>
+  </div>
   {#if sizing}
     <NumberStepper label="Bottle size" name="Bottle ounces" unit="oz" value={bottleOz}
       onset={oz => updateSettings({ WaterOz: Math.max(1, oz) })} />
@@ -129,21 +132,31 @@
     align-self: flex-end;
   }
 
-  .add {
-    min-height: 120px;
-    border: 0;
+  .bottle {
+    display: flex;
     border-radius: 30px;
     background: var(--water);
+  }
+
+  .bottle button {
+    border: 0;
+    background: none;
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+
+  .add {
+    flex: 1;
+    min-height: 120px;
+    padding-left: 64px;
     gap: 12px;
     font-size: 26px;
     font-weight: 600;
   }
 
   .size {
-    align-self: center;
+    width: 64px;
   }
 
   .week {
