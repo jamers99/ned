@@ -1,6 +1,6 @@
 import { at, expect, test } from './fixtures.ts';
 
-test('Now shows the wake window, the last feed and the last solids', async ({ app, page }) => {
+test('Home shows the wake window, the last feed and the last solids', async ({ app, page }) => {
   await expect(page.getByText('since 10:35 AM')).toBeVisible();
   await expect(page.locator('.status .big')).toHaveText('2h 25m');
   await expect(app.sleepButton).toContainText('Start nap');
@@ -34,6 +34,12 @@ test.describe('signed in', () => {
     await cloud.click();
     await expect(page.locator('.overlay')).toContainText('Settings');
     await app.button('Close').click();
+
+    await app.button('Mom').click();
+    await expect(page.locator('.header-buttons button')).toHaveCount(3);
+    await expect(page.locator('.header-buttons button').nth(0)).toHaveAccessibleName(/^Not synced/);
+    await expect(page.locator('.header-buttons button').nth(1)).toHaveAccessibleName('Bottle size');
+    await expect(page.locator('.header-buttons button').nth(2)).toHaveAccessibleName('Settings');
 
     await app.button('Day').click();
     await expect(cloud).toHaveCount(0);

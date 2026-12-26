@@ -48,6 +48,9 @@
   --peach: #F6D9C3;           /* Woke up / She's awake button */
   --peach-text: #5A2E1C;
 
+  /* Water: Mom's drinks */
+  --water: #A9C0C2;
+
   --scrim: rgba(58, 47, 37, 0.45);
 
   --serif: 'Fraunces', Georgia, serif;
@@ -91,6 +94,8 @@
   --on-feed-fill: #F0B39D;
   --peach: #241915;
   --peach-text: #F0B39D;
+
+  --water: #4A3027;
 
   --scrim: rgba(0, 0, 0, 0.6);
   color: var(--ink);

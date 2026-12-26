@@ -13,7 +13,7 @@ const syncTimeout = 30_000;
 // Rows are stamped before their transaction commits, so a slow save can land just behind the cursor.
 // Re-reading a minute of overlap catches it; unchanged rows are skipped.
 const pullOverlap = 60_000;
-// How long the phone can go without syncing before the sync cloud on Now asks for attention.
+// How long the phone can go without syncing before the sync cloud on Home asks for attention.
 const staleAfter = 60 * 60_000;
 // The database sleeps after five quiet minutes and is billed for every minute it is awake. Syncing on a timer
 // stops this long after the last touch, so a copy left on screen (a laptop tab, a phone on a stand) lets it sleep.

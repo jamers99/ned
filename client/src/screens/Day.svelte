@@ -7,6 +7,7 @@
   import { dayTimeline } from '../lib/sleep.ts';
   import { clock, live } from '../lib/state.svelte.ts';
   import { addDays, clock as clockTime, clockRange, duration, mediumDate, startOfDay } from '../lib/time.ts';
+  import { ounces, waterIn } from '../lib/water.ts';
 
   // A day's rows include the night that ended that morning, so read from the evening before.
   // The result carries its day, so the rows slide in only once that day's data is ready.
@@ -22,6 +23,7 @@
   const now = $derived(clock.now);
   const isToday = $derived(nav.day === startOfDay(now));
   const timeline = $derived(dayTimeline(loaded.value.events, loaded.value.day, now));
+  const water = $derived(waterIn(loaded.value.events, loaded.value.day, addDays(loaded.value.day, 1)));
   let direction = $state(0);
 
   function show(day: number) {
@@ -70,9 +72,15 @@
           <strong class="serif">{duration(timeline.nursingTotal)}</strong>
         </div>
         {#if timeline.diaperCount}
-          <div class="total diapers">
+          <div class="total wide diapers">
             <span>{timeline.diaperCount} {timeline.diaperCount === 1 ? 'diaper' : 'diapers'}</span>
             <strong class="serif">{timeline.wetCount} wet · {timeline.dirtyCount} dirty</strong>
+          </div>
+        {/if}
+        {#if water.length}
+          <div class="total wide water">
+            <span>Mom's water</span>
+            <strong class="serif">{ounces(water)} oz</strong>
           </div>
         {/if}
       </div>
@@ -151,7 +159,7 @@
     color: var(--muted);
   }
 
-  .diapers {
+  .wide {
     grid-column: 1 / -1;
   }
 

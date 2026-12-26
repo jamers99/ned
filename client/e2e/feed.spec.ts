@@ -48,7 +48,7 @@ test('a bottle starts from the last amount', async ({ app, page }) => {
   await expect(page.getByText('Bottle · 5 oz')).toBeVisible();
 });
 
-test('solids adds a new food and it shows on Now and in Recent', async ({ app, page }) => {
+test('solids adds a new food and it shows on Home and in Recent', async ({ app, page }) => {
   await page.locator('button.solids').click();
   await page.getByLabel('Find or add a food').fill('Kiwi');
   await app.button('Add “Kiwi”').click();

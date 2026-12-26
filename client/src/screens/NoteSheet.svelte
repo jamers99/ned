@@ -1,20 +1,21 @@
 <script lang="ts">
+  import LogHeader from '../components/LogHeader.svelte';
   import Sheet from '../components/Sheet.svelte';
-  import TimeInput from '../components/TimeInput.svelte';
   import { addEvent } from '../lib/actions.ts';
   import { db } from '../lib/db.ts';
   import { close } from '../lib/nav.svelte.ts';
   import { noteSuggestions } from '../lib/notes.ts';
-  import { clock, live } from '../lib/state.svelte.ts';
-  import { clock as clockTime, startBefore } from '../lib/time.ts';
+  import { live } from '../lib/state.svelte.ts';
+
+  // Mom's medicines and vitamins are notes of their own kind: typed freely, and offered again the next time.
+  let { type = 'Note' }: { type?: 'Note' | 'Medicine' } = $props();
 
   let text = $state('');
   let field: HTMLTextAreaElement;
-  // Now until a time is picked; a time later than now means yesterday.
   let picked = $state<number | null>(null);
 
   const notes = live(async () => (await db.events.orderBy('Start').reverse()
-    .filter(e => e.Type === 'Note' && !e.Deleted).toArray()).map(e => e.Text), [] as string[]);
+    .filter(e => e.Type === type && !e.Deleted).toArray()).map(e => e.Text), [] as string[]);
   const suggestions = $derived(noteSuggestions(notes.value, text));
 
   // The keyboard came up for a stand-in during the tap that opened the sheet (`open` in nav), so it moves here.
@@ -29,20 +30,14 @@
 
   function save() {
     const when = picked ?? Date.now();
-    if (text.trim()) void addEvent({ Type: 'Note', Start: when, End: when, Text: text.trim() });
+    if (text.trim()) void addEvent({ Type: type, Start: when, End: when, Text: text.trim() });
     close();
   }
 </script>
 
 <Sheet onclose={save}>
-  <div class="screen-header">
-    <span class="screen-title">Note</span>
-    <TimeInput class="pill" value={picked ?? clock.now} onchange={t => (picked = startBefore(Date.now(), t))}
-      label="Note time">
-      {picked == null ? 'Now' : clockTime(picked)} · change
-    </TimeInput>
-  </div>
-  <textarea bind:value={text} bind:this={field} rows="4" placeholder="What happened?" aria-label="Note"></textarea>
+  <LogHeader title={type === 'Note' ? 'Note' : 'Meds & vitamins'} label="{type} time" bind:picked />
+  <textarea bind:value={text} bind:this={field} rows="4" placeholder={type === 'Note' ? 'What happened?' : 'What did Mom take?'} aria-label={type}></textarea>
   {#if suggestions.length}
     <!-- Taps don't take focus from the note, so the keyboard stays open. -->
     <div class="chips" role="presentation" onmousedown={e => e.preventDefault()}>
@@ -51,7 +46,7 @@
       {/each}
     </div>
   {/if}
-  <button class="primary-dark" disabled={!text.trim()} onclick={save}>Save note</button>
+  <button class="primary-dark" disabled={!text.trim()} onclick={save}>Save{type === 'Note' ? ' note' : ''}</button>
 </Sheet>
 
 <style>

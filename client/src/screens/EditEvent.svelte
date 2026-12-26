@@ -1,5 +1,6 @@
 <script lang="ts">
   import AddWaking from '../components/AddWaking.svelte';
+  import NumberStepper from '../components/NumberStepper.svelte';
   import Sheet from '../components/Sheet.svelte';
   import SideTimes from '../components/SideTimes.svelte';
   import TimeInput from '../components/TimeInput.svelte';
@@ -26,8 +27,10 @@
   let adding = $state(false);
 
   const titles: Record<BabyEvent['Type'], string> = {
-    Sleep: 'Sleep', NightWaking: 'Night waking', Feed: 'Feed', Solids: 'Solids', Note: 'Note', Diaper: 'Diaper'
+    Sleep: 'Sleep', NightWaking: 'Night waking', Feed: 'Feed', Solids: 'Solids', Note: 'Note', Diaper: 'Diaper',
+    Water: 'Water', Pump: 'Pump', Medicine: 'Medicine'
   };
+  const startLabels: Partial<typeof titles> = { Sleep: 'Fell asleep', Diaper: 'Changed', Water: 'Drank', Medicine: 'Taken' };
   const moods: WakeMood[] = ['Happy', 'Fussy', 'Crying'];
   const sides: Side[] = ['Left', 'Right'];
 
@@ -85,15 +88,6 @@
   </div>
 {/snippet}
 
-{#snippet stepper(label: string, text: string, onstep: (direction: number) => void)}
-  <div class="stepper">
-    <span class="eyebrow">{label}</span>
-    <button class="round-button" aria-label="{label} less" onclick={() => onstep(-1)}>−</button>
-    <span class="serif step-value">{text}</span>
-    <button class="round-button" aria-label="{label} more" onclick={() => onstep(1)}>+</button>
-  </div>
-{/snippet}
-
 <Sheet>
   {#if e}
     <div class="heading">
@@ -108,7 +102,7 @@
 
     <div class="times">
       <TimeInput class="time" value={e.Start} onchange={setStart} label="Start time">
-        <span class="time-label">{e.Type === 'Sleep' ? 'Fell asleep' : e.Type === 'Diaper' ? 'Changed' : 'Started'}</span>
+        <span class="time-label">{startLabels[e.Type] ?? 'Started'}</span>
         <span class="time-value">{clockTime(e.Start)}</span>
       </TimeInput>
       {#if (e.Type === 'Sleep' || e.Type === 'NightWaking') && e.End != null}
@@ -146,8 +140,9 @@
       {@render choices('Woke up', moods.map(m => [m, m]), e.WakeMood, v => set({ WakeMood: v as WakeMood | null }))}
     {:else if e.Type === 'NightWaking'}
       {@render choices('Back to sleep by', settleChoices(), e.SettledBy, v => set({ SettledBy: v as SettledBy | null }))}
-    {:else if e.Type === 'Feed' && e.FeedKind === 'Bottle'}
-      {@render stepper('Amount', `${e.BottleOz ?? 0} oz`, d => set({ BottleOz: Math.max(0, (e.BottleOz ?? 0) + d / 2) }))}
+    {:else if e.Type === 'Water' || e.Type === 'Pump' || e.FeedKind === 'Bottle'}
+      <NumberStepper label="Amount" name="Ounces" unit="oz" value={e.BottleOz ?? 0} step={0.5}
+        onset={oz => set({ BottleOz: oz })} />
     {:else if e.Type === 'Feed'}
       <SideTimes feed={e} {now} />
       {@render choices('Started on', sides.map(s => [s, s]), e.StartSide, v => set({ StartSide: v as Side | null }))}
@@ -167,7 +162,7 @@
     {/if}
 
     <div class="group">
-      <div class="eyebrow">Note</div>
+      <div class="eyebrow">{e.Type === 'Medicine' ? 'What Mom took' : 'Note'}</div>
       <textarea rows="2" aria-label="Note" value={e.Text} onchange={ev => set({ Text: ev.currentTarget.value.trim() })}
         placeholder="Add a note"></textarea>
     </div>
@@ -191,23 +186,6 @@
     font-size: 13px;
     font-weight: 700;
     color: var(--muted);
-  }
-
-  .stepper {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-
-  .stepper .eyebrow {
-    flex: 1;
-  }
-
-  .step-value {
-    min-width: 72px;
-    text-align: center;
-    font-size: 20px;
-    font-weight: 600;
   }
 
   .wakings {

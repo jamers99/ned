@@ -12,6 +12,9 @@ export function duration(ms: number): string {
   return `${h}h ${String(m).padStart(2, '0')}m`;
 }
 
+/** "2h 05m ago", or "just now" within the minute. */
+export const ago = (at: number, now: number) => (now - at < minute ? 'just now' : `${duration(now - at)} ago`);
+
 /** "12:05" — minutes and seconds, for feed timers. */
 export function stopwatch(ms: number): string {
   const totalSeconds = Math.max(0, Math.floor(ms / 1000));

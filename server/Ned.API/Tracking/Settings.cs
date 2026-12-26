@@ -39,6 +39,9 @@ public partial class Settings : ISynced
     [Property<DataTypes.Boolean>("Track diapers", Description = "Off by default; turns on the Diaper button.")]
     public partial bool TrackDiapers { get; set; }
 
+    [Property<DataTypes.Decimal>("Mom's bottle (oz)", Description = "What one tap on the Mom tab adds. The app uses 16 until a parent sets it.")]
+    public partial decimal? WaterOz { get; set; }
+
     [Property<DataTypes.Text>("Baby's birth date", Description = "A calendar date, YYYY-MM-DD. Empty until a parent fills it in.")]
     public partial string BabyBirthDate { get; set; }
 }

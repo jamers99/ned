@@ -12,9 +12,11 @@
   import EditEvent from './screens/EditEvent.svelte';
   import Feed from './screens/Feed.svelte';
   import Growth from './screens/Growth.svelte';
+  import Home from './screens/Home.svelte';
   import Insights from './screens/Insights.svelte';
+  import Mom from './screens/Mom.svelte';
   import NoteSheet from './screens/NoteSheet.svelte';
-  import Now from './screens/Now.svelte';
+  import PumpSheet from './screens/PumpSheet.svelte';
   import Settings from './screens/Settings.svelte';
   import SignIn from './screens/SignIn.svelte';
   import Welcome from './screens/Welcome.svelte';
@@ -23,7 +25,7 @@
   import WakeWindowSheet from './screens/WakeWindowSheet.svelte';
   import WokeSheet from './screens/WokeSheet.svelte';
 
-  // The last two weeks drive Now, the wake-window math and typical nap lengths.
+  // The last two weeks drive Home, the wake-window math and typical nap lengths.
   const recent = live(() => db.events.where('Start').above(Date.now() - 14 * day).toArray(),
     null as BabyEvent[] | null);
   const settingsRow = live(guid => db.settings.get(guid), undefined as SettingsRow | undefined, settingsGuid);
@@ -55,8 +57,10 @@
     {#if status.needsSignIn}
       <button class="banner" onclick={() => open({ kind: 'signin' })}>Sign in to sync</button>
     {/if}
-    {#if nav.tab === 'now'}
-      <Now {events} {targets} {trackDiapers} />
+    {#if nav.tab === 'home'}
+      <Home {events} {targets} {trackDiapers} />
+    {:else if nav.tab === 'mom'}
+      <Mom {events} bottleOz={settingsRow.value?.WaterOz ?? 16} />
     {:else if nav.tab === 'day'}
       <Day />
     {:else}
@@ -76,7 +80,9 @@
     {:else if overlay?.kind === 'solids'}
       <Solids />
     {:else if overlay?.kind === 'note'}
-      <NoteSheet />
+      <NoteSheet type={overlay.type} />
+    {:else if overlay?.kind === 'pump'}
+      <PumpSheet {events} />
     {:else if overlay?.kind === 'diaper'}
       <DiaperSheet />
     {:else if overlay?.kind === 'woke'}

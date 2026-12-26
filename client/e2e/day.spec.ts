@@ -69,7 +69,7 @@ test.describe('tonight', () => {
   test.use({ startAt: at(18, '21:00') });
 
   test('shows on today while it runs, without counting toward today, and moves to its morning', async ({ app, page }) => {
-    await app.button('Now').click();
+    await app.button('Home').click();
     await app.sleepButton.click();
     await app.wait(60);
     await app.button("She's awake").click();
@@ -86,7 +86,7 @@ test.describe('tonight', () => {
     await expect(page.locator('.total').filter({ hasText: 'feeds' })).toContainText('3 feeds');
 
     await app.wait(180);
-    await app.button('Now').click();
+    await app.button('Home').click();
     await app.button('Day').click();
     await expect(page.getByText('Today', { exact: true })).toBeVisible();
     await expect(page.locator('.sleep-meta', { hasText: /^Since 9:00 PM/ })).toBeVisible();

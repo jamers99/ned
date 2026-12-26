@@ -7,7 +7,7 @@
   import { clock } from '../lib/state.svelte.ts';
   import { clock as clockTime, clockShort, duration, minute } from '../lib/time.ts';
 
-  // What the bar on Now means, in plain words, with today's numbers in it.
+  // What the bar on Home means, in plain words, with today's numbers in it.
   let { events, targets }: { events: BabyEvent[]; targets: SleepTargets } = $props();
 
   const next = $derived(nextSleep(events, targets, clock.now));

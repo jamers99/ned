@@ -13,7 +13,7 @@ test("the baby's name and pronouns come from Settings", async ({ app, page }) =>
   await app.button('Insights').click();
   await expect(page.getByText('Ollie · 3 weeks')).toBeVisible();
   await expect(page.getByText('Nights follow feeds for now.', { exact: false })).toBeVisible();
-  await app.button('Now').click();
+  await app.button('Home').click();
 
   await expect(page.getByText('Ollie', { exact: true })).toBeVisible();
   await app.sleepButton.click();
@@ -51,7 +51,7 @@ test.describe('fresh install', () => {
     await expect(page.getByRole('group', { name: 'Track diapers' }).getByRole('button', { name: 'On' }))
       .toHaveAttribute('aria-pressed', 'true');
 
-    // Once is enough: opening the app again goes straight to Now.
+    // Once is enough: opening the app again goes straight to Home.
     await page.reload();
     await expect(page.getByText('Ollie', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Welcome' })).toBeHidden();

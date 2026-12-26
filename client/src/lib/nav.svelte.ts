@@ -1,6 +1,6 @@
 import { startOfDay } from './time.ts';
 
-export type Tab = 'now' | 'day' | 'insights';
+export type Tab = 'home' | 'mom' | 'day' | 'insights';
 export type InsightCard = 'stretch' | 'wakings' | 'bedtime' | 'feeds' | 'nights';
 
 // `back` is the overlay to return to on close, e.g. the sleep drawer after a feed during a night waking.
@@ -9,7 +9,8 @@ export type Overlay = (
   | { kind: 'wakeWindow' }
   | { kind: 'feed' }
   | { kind: 'solids' }
-  | { kind: 'note' }
+  | { kind: 'note'; type?: 'Medicine' }
+  | { kind: 'pump' }
   | { kind: 'diaper' }
   | { kind: 'woke'; guid: string }
   | { kind: 'edit'; guid: string }
@@ -20,7 +21,7 @@ export type Overlay = (
 ) & { back?: Overlay };
 
 export const nav = $state<{ tab: Tab; overlay: Overlay | null; day: number }>({
-  tab: 'now',
+  tab: 'home',
   overlay: null,
   day: startOfDay(Date.now())
 });

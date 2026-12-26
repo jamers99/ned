@@ -1,4 +1,5 @@
 <script lang="ts">
+  import BarChart from '../components/BarChart.svelte';
   import Icon from '../components/Icon.svelte';
   import InsightSheet from './InsightSheet.svelte';
   import { db, type BabyEvent } from '../lib/db.ts';
@@ -7,10 +8,11 @@
     bedtimeStats, feedSplit, goodNights, stretchByMonth, typicalNightFeeds, wakingsByWeek
   } from '../lib/insights.ts';
   import { appear } from '../lib/motion.ts';
-  import { nav, open, type InsightCard } from '../lib/nav.svelte.ts';
+  import { nav, open, showTab, type InsightCard } from '../lib/nav.svelte.ts';
   import { clock, live } from '../lib/state.svelte.ts';
   import type { SleepTargets } from '../lib/sleep.ts';
   import { addDays, ageText, clock as clockTime, monthsOld, startOfDay } from '../lib/time.ts';
+  import { waterStats } from '../lib/water.ts';
 
   let { targets }: { targets: SleepTargets } = $props();
 
@@ -24,6 +26,7 @@
   const weeks = $derived(wakingsByWeek(events, today)
     .map(w => ({ label: w.label, value: w.perNight, inner: w.perNight ? w.fedPerNight / w.perNight : 0 })));
   const feeds = $derived(feedSplit(events, today));
+  const water = $derived(waterStats(events, today));
   const nights = $derived(goodNights(events, targets, today));
   const months = $derived(baby.born == null ? null : monthsOld(baby.born, today));
   const typical = $derived(months == null ? null : typicalNightFeeds(months));
@@ -31,25 +34,6 @@
 
   const show = (card: InsightCard) => open({ kind: 'insight', card });
 </script>
-
-{#snippet bars(rows: { label: string; value: number; inner: number }[], empty: string)}
-  {#if rows.length}
-    {@const max = Math.max(1, ...rows.map(r => r.value))}
-    <div class="bars">
-      {#each rows as r, i (r.label + i)}
-        <div class="bar-column">
-          <span class="bar-value">{r.value.toFixed(1)}</span>
-          <div class="bar" class:latest={i === rows.length - 1} style:height="{(r.value / max) * 118}px">
-            {#if r.inner}<div class="inner" style:height="{r.inner * 100}%"></div>{/if}
-          </div>
-          <span class="bar-label">{r.label}</span>
-        </div>
-      {/each}
-    </div>
-  {:else}
-    <div class="muted">{empty}</div>
-  {/if}
-{/snippet}
 
 <div class="screen" in:appear|global>
   <div>
@@ -62,7 +46,7 @@
       <div class="serif card-title">Longest night stretch</div>
       <div class="muted">Typical hours between night feeds or wakings, by month</div>
     </div>
-    {@render bars(stretches, 'Shows up once a few nights are logged.')}
+    <BarChart rows={stretches} empty="Shows up once a few nights are logged." />
   </button>
 
   <button class="card chart" onclick={() => show('wakings')}>
@@ -70,7 +54,7 @@
       <div class="serif card-title">Night wakings</div>
       <div class="muted">Per night, by week · highlighted: settled by a feed</div>
     </div>
-    {@render bars(weeks, 'Shows up once a night is logged.')}
+    <BarChart rows={weeks} empty="Shows up once a night is logged." />
   </button>
 
   <div class="pair">
@@ -93,6 +77,13 @@
         <span class="muted small">Log a couple of days</span>
       {/if}
     </button>
+    {#if water}
+      <button class="card stat wide" onclick={() => showTab('mom')}>
+        <span class="stat-label">Mom's water · 7 days</span>
+        <span class="serif stat-value">{water.perDay} oz a day</span>
+        {#if water.before != null}<span class="muted small">{water.before} oz the week before</span>{/if}
+      </button>
+    {/if}
   </div>
 
   <button class="pattern" onclick={() => show('nights')}>
@@ -120,7 +111,7 @@
   </button>
 </div>
 
-<!-- Tapping a card explains it, like the wake window on Now. -->
+<!-- Tapping a card explains it, like the wake window on Home. -->
 {#if nav.overlay?.kind === 'insight'}
   <InsightSheet card={nav.overlay.card} {stretches} {weeks} {bedtime} {feeds} {nights} {typical} {solids} {targets}
     age={baby.born == null ? null : ageText(baby.born, today)} />
@@ -165,55 +156,6 @@
     font-weight: 600;
   }
 
-  .bars {
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    height: 170px;
-  }
-
-  .bar-column {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
-    height: 100%;
-  }
-
-  .bar-value {
-    font-size: 11px;
-    font-weight: 800;
-    color: var(--moss-deep);
-  }
-
-  .bar {
-    width: 100%;
-    max-width: 36px;
-    min-height: 4px;
-    border-radius: 8px 8px 4px 4px;
-    background: var(--moss-bar);
-    display: flex;
-    align-items: flex-end;
-    overflow: hidden;
-  }
-
-  .bar.latest {
-    background: var(--moss);
-  }
-
-  .inner {
-    width: 100%;
-    background: var(--moss-deep);
-  }
-
-  .bar-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--muted);
-  }
-
   .pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -226,6 +168,10 @@
     display: flex;
     flex-direction: column;
     gap: 3px;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
   }
 
   .stat-label {
