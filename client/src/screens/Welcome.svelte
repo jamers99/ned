@@ -9,7 +9,7 @@
   import { live } from '../lib/state.svelte.ts';
 
   // A new log's first screen: Settings' cards for what Ned can't guess. Each saves as it changes, so nothing is
-  // required, and Start only moves on to Now.
+  // required, and Start only moves on to Home.
   const row = live(guid => db.settings.get(guid), undefined as Settings | undefined, settingsGuid);
 </script>
 

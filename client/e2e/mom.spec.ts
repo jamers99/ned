@@ -1,0 +1,85 @@
+import { at, expect, test, type App } from './fixtures.ts';
+
+const total = (app: App) => app.page.locator('.water .total');
+
+test.beforeEach(async ({ app }) => {
+  await app.button('Mom').click();
+});
+
+test('one tap logs a bottle, and Undo takes it back', async ({ app, page }) => {
+  await expect(total(app)).toHaveText('32 oz');
+  await app.button('Add 16 oz').click();
+  await expect(total(app)).toHaveText('48 oz');
+  await expect(page.getByText('Last at 1:00 PM')).toBeVisible();
+  await app.button('Undo').click();
+  await expect(total(app)).toHaveText('32 oz');
+  await expect(page.getByText('Last at 11:20 AM')).toBeVisible();
+});
+
+test('a new bottle size counts from now on, and leaves earlier ones alone', async ({ app, page }) => {
+  await app.button('Change bottle size').click();
+  const size = page.getByLabel('Bottle ounces');
+  await size.fill('24.5');
+  await size.press('Enter');
+  await app.button('Done').click();
+  await app.button('Add 24.5 oz').click();
+  await expect(total(app)).toHaveText('56.5 oz');
+
+  await page.reload();
+  await app.button('Mom').click();
+  await expect(app.button('Add 24.5 oz')).toBeVisible();
+  await expect(total(app)).toHaveText('56.5 oz');
+});
+
+test('the last one is corrected in place', async ({ app, page }) => {
+  await app.button('Change').click();
+  await page.getByLabel('Last ounces').fill('8');
+  await page.getByLabel('Last ounces').press('Enter');
+  await app.pickTime('Last at', '12:05');
+  await expect(page.getByText('Last at 12:05 PM')).toBeVisible();
+  await expect(total(app)).toHaveText('24 oz');
+});
+
+test("Mom's water is in Day's list and total, and opens to edit", async ({ app, page }) => {
+  await app.button('Add 16 oz').click();
+  await app.button('Day').click();
+  const tile = page.locator('.total.water');
+  await expect(tile).toContainText('48 oz');
+  await expect(page.getByText('Water · 16 oz')).toHaveCount(3);
+  await page.getByText('Water · 16 oz').last().click();
+  await app.button('Amount more').click();
+  await app.done();
+  await expect(page.getByText('Water · 17 oz')).toBeVisible();
+  await expect(tile).toContainText('49 oz');
+});
+
+test("Insights averages Mom's week against the one before", async ({ app, page }) => {
+  await app.button('Insights').click();
+  const card = page.locator('.stat', { hasText: "Mom's water" });
+  await expect(card).toContainText('69 oz a day');
+  await expect(card).toContainText('53 oz the week before');
+  await card.click();
+  await expect(page.getByText('69 oz a day, against 53 the week before.')).toBeVisible();
+});
+
+test.describe('a night', () => {
+  test.use({ startAt: at(18, '21:00') });
+
+  test("a drink during a waking counts today, and isn't listed as the baby's", async ({ app, page }) => {
+    await app.button('Home').click();
+    await app.sleepButton.click();
+    await app.wait(60);
+    await app.button("She's awake").click();
+    await app.button('Close').click();
+    await app.button('Mom').click();
+    await app.button('Add 16 oz').click();
+    await expect(total(app)).toHaveText('48 oz');
+    await app.button('Home').click();
+    await app.sleepButton.click();
+    await expect(app.drawer.getByText('Water')).toHaveCount(0);
+    await app.button('Close').click();
+    await app.button('Day').click();
+    await expect(page.locator('.total.water')).toContainText('48 oz');
+    await expect(page.locator('.during').last()).toContainText('Water · 16 oz');
+  });
+});

@@ -1,6 +1,6 @@
 import { at, expect, test } from './fixtures.ts';
 
-test('Now shows the wake window, the last feed and the last solids', async ({ app, page }) => {
+test('Home shows the wake window, the last feed and the last solids', async ({ app, page }) => {
   await expect(page.getByText('since 10:35 AM')).toBeVisible();
   await expect(page.locator('.status .big')).toHaveText('2h 25m');
   await expect(app.sleepButton).toContainText('Start nap');

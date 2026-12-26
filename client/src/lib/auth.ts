@@ -86,7 +86,7 @@ export async function signIn(username: string, password: string, welcome = false
   await setMeta('refreshToken', body.refreshToken);
   await setMeta('user', body.username);
   if (welcome) await setMeta('welcome', true);
-  // Together, so Now never shows before the welcome.
+  // Together, so Home never shows before the welcome.
   if (welcome) status.welcome = true;
   status.user = body.username;
   status.needsSignIn = false;

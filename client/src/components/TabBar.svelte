@@ -3,7 +3,8 @@
   import Icon, { type IconName } from './Icon.svelte';
 
   const tabs: { tab: Tab; label: string; icon: IconName }[] = [
-    { tab: 'now', label: 'Now', icon: 'clock' },
+    { tab: 'home', label: 'Home', icon: 'house' },
+    { tab: 'mom', label: 'Mom', icon: 'heart' },
     { tab: 'day', label: 'Day', icon: 'list' },
     { tab: 'insights', label: 'Insights', icon: 'bars' }
   ];
@@ -27,7 +28,7 @@
     bottom: 0;
     z-index: 4;
     display: grid;
-    grid-template-columns: repeat(3, minmax(72px, 96px));
+    grid-template-columns: repeat(4, minmax(72px, 96px));
     justify-content: center;
     padding: 6px 0 calc(var(--safe-bottom) + 10px);
     border-top: 1px solid var(--line);

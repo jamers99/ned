@@ -28,7 +28,7 @@
     askStillAsleep(sleep, events, now, stillAsleep.guid === sleep.Guid ? stillAsleep.at : 0));
 
   // What she's had during this waking: a feed settles her "by feeding" without asking.
-  const during = $derived(waking ? events.filter(e => e.Start >= waking.Start && e.Type !== 'NightWaking' && e.Type !== 'Sleep') : []);
+  const during = $derived(waking ? events.filter(e => e.Start >= waking.Start && !['NightWaking', 'Sleep', 'Water'].includes(e.Type)) : []);
   const feeding = $derived(during.find(e => e.Type === 'Feed' && e.End == null));
   const logged = $derived(during.filter(e => e.End != null).map(e =>
     e.Type !== 'Feed' ? describe(e, now).label : e.FeedKind === 'Bottle' ? `${e.BottleOz ?? 0} oz bottle` : `Nursed ${duration(nursedSeconds(e, now) * 1000)}`));

@@ -12,7 +12,7 @@ function camera(app: App, theme: string) {
 
 test('day colors', async ({ app, page }) => {
   const shot = camera(app, 'day');
-  await shot('now');
+  await shot('home');
 
   await page.locator('.status').click();
   await shot('wake-window');
@@ -56,6 +56,12 @@ test('day colors', async ({ app, page }) => {
   await app.button('Tylenol 2.5ml').click();
   await app.button('Save note').click();
 
+  await app.button('Mom').click();
+  await shot('mom');
+  await app.button('Change').click();
+  await app.button('Change bottle size').click();
+  await shot('mom-change');
+
   await app.button('Day').click();
   await shot('day');
   await page.locator('button.sleep').first().click();
@@ -73,11 +79,14 @@ test('day colors', async ({ app, page }) => {
   await page.locator('.stat', { hasText: 'Feeds a day' }).click();
   await shot('insight-feeds');
   await app.button('Got it').click();
+  await page.locator('.stat', { hasText: "Mom's water" }).click();
+  await shot('insight-water');
+  await app.button('Got it').click();
   await app.button('Growth').click();
   await shot('growth');
   await app.button('Close').click();
 
-  await app.button('Now').click();
+  await app.button('Home').click();
   await app.button('Settings').click();
   await shot('settings');
   await page.getByRole('group', { name: 'Track diapers' }).getByRole('button', { name: 'On' }).click();
@@ -85,7 +94,7 @@ test('day colors', async ({ app, page }) => {
   await page.locator('button.diaper').click();
   await shot('diaper');
   await app.button('Wet').click();
-  await shot('now-diapers');
+  await shot('home-diapers');
 });
 
 test.describe(() => {
@@ -93,7 +102,10 @@ test.describe(() => {
 
   test('night colors', async ({ app, page }) => {
     const shot = camera(app, 'night');
-    await shot('now-evening');
+    await shot('home-evening');
+    await app.button('Mom').click();
+    await shot('mom');
+    await app.button('Home').click();
 
     await app.sleepButton.click();
     await app.wait(120);
@@ -105,7 +117,7 @@ test.describe(() => {
     await expect(page.getByText('Move “Oatmeal” to')).toBeVisible();
     await shot('solids-move');
     await app.button('Close').click();
-    await shot('now-asleep');
+    await shot('home-asleep');
 
     await app.sleepButton.click();
     await app.button("She's awake").click();
@@ -142,7 +154,7 @@ test.describe(() => {
 
   test('sync needs attention', async ({ app, page }) => {
     await page.getByRole('button', { name: /^Not synced/ }).waitFor();
-    await camera(app, 'day')('now-not-synced');
+    await camera(app, 'day')('home-not-synced');
   });
 });
 

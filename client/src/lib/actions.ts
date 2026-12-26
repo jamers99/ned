@@ -41,6 +41,7 @@ export function newEvent(fields: Partial<BabyEvent> & Pick<BabyEvent, 'Type'>): 
     Foods: [],
     SolidAmount: null,
     DiaperKind: null,
+    WaterOz: null,
     Text: '',
     ...fields
   };

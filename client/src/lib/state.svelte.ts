@@ -9,7 +9,7 @@ export const status = $state({
   user: '',
   /** Chose to use the app without an account: everything stays on this phone and nothing syncs. */
   guest: false,
-  /** Just started a new log: the welcome asks about the baby before Now opens. */
+  /** Just started a new log: the welcome asks about the baby before Home opens. */
   welcome: false,
   /** The family's Guid: it is also the Guid of its Settings row, and seeds its foods' Guids. */
   family: '',
@@ -24,7 +24,7 @@ export const status = $state({
   error: ''
 });
 
-/** The last time someone said a long nap is still going, so Now and the sleep drawer stop asking for a while. */
+/** The last time someone said a long nap is still going, so Home and the sleep drawer stop asking for a while. */
 export const stillAsleep = $state({ guid: '', at: 0 });
 
 // Live queries only run while this copy of the app is on screen; coming back to the front starts them over.

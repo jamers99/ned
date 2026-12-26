@@ -17,7 +17,7 @@ function event(fields: Partial<BabyEvent> & Pick<BabyEvent, 'Type' | 'Start'>): 
   return {
     ...synced, Guid: crypto.randomUUID(), End: fields.Start, IsNight: false, SleepLocation: null, SleepOnset: null,
     WakeMood: null, SettledBy: null, FeedKind: null, LeftSeconds: 0, RightSeconds: 0, StartSide: null,
-    ActiveSide: null, ActiveSince: null, BottleOz: null, Foods: [], SolidAmount: null, DiaperKind: null, Text: '', ...fields
+    ActiveSide: null, ActiveSince: null, BottleOz: null, Foods: [], SolidAmount: null, DiaperKind: null, WaterOz: null, Text: '', ...fields
   };
 }
 
@@ -45,6 +45,14 @@ function history(): BabyEvent[] {
     event({ Type: 'Solids', Start: at(17, '12:00'), Foods: ['Avocado'], SolidAmount: 'All' }),
     event({ Type: 'Solids', Start: at(18, '08:30'), Foods: ['Banana', 'Oatmeal'], SolidAmount: 'Some' }),
     event({ Type: 'Feed', FeedKind: 'Bottle', Start: at(18, '11:00'), BottleOz: 4 })
+  );
+  // Mom's water: a week and a half, and two bottles so far today.
+  const bottles = [3, 4, 3, 4, 5, 3, 4, 5, 4, 5];
+  for (const [i, count] of bottles.entries())
+    for (let k = 0; k < count; k++) events.push(event({ Type: 'Water', Start: at(8 + i, `${8 + k * 3}:20`), WaterOz: 16 }));
+  events.push(
+    event({ Type: 'Water', Start: at(18, '07:15'), WaterOz: 16 }),
+    event({ Type: 'Water', Start: at(18, '11:20'), WaterOz: 16 })
   );
   return events;
 }
@@ -98,7 +106,7 @@ export class App {
     return this.page.locator('.action.feed');
   }
 
-  /** The open full-screen drawer (Sleep, Feed, Solids…), not the Now screen behind it. */
+  /** The open full-screen drawer (Sleep, Feed, Solids…), not the Home screen behind it. */
   get drawer() {
     return this.page.locator('.overlay');
   }

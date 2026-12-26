@@ -15,11 +15,12 @@ One goal: help the baby sleep well. It replaced the Nara Baby app for one family
 The screens:
 
 - **Welcome:** a new log starts by asking for the baby's name and pronouns, bedtime and morning, and whether to track diapers.
-- **Now:** awake time against the next nap or bedtime window, big **Sleep** and **Feed** buttons, Solids and Note (and Diaper, if tracked), and a 24-hour strip.
+- **Home:** awake time against the next nap or bedtime window, big **Sleep** and **Feed** buttons, Solids and Note (and Diaper, if tracked), and a 24-hour strip.
+- **Mom:** her water. One tap adds her bottle's ounces (16 until she sets her own size), with the day's total and the week.
 - **Sleep:** one tap starts it. A nap ends with **Woke up**; a night holds its wakings (feeds, how the baby settled) and ends with **Up for the day**.
 - **Feed:** a left/right nursing timer, or a bottle in oz. **Solids:** recent and preset foods, and how much.
-- **Day:** a day's sleeps, wake windows and feeds, each one tappable to edit or delete.
-- **Insights:** longest night stretch, bedtime, night wakings and the best last wake window. **Growth:** weight, length and head charts.
+- **Day:** a day's sleeps, wake windows, feeds and Mom's water, each one tappable to edit or delete.
+- **Insights:** longest night stretch, bedtime, night wakings, the best last wake window and Mom's water. **Growth:** weight, length and head charts.
 - **Settings:** the baby's name and pronouns, diapers on or off, wake windows and night range, the invite code, and **Export data** to CSV.
 
 It looks like a cottage: warm linen, sage for sleep, terracotta for awake time and feeds, Fraunces and Nunito Sans. [Mockups](https://claude.ai/artifact/JxGTeQYmZo3M7Pds4MbMMz).
