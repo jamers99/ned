@@ -49,6 +49,21 @@ test('the last one is corrected in place', async ({ app, page }) => {
   await expect(total(app)).toHaveText('41 oz');
 });
 
+test('a double tap on Done keeps the entry', async ({ app }) => {
+  await app.button('Change').click();
+  await app.button('12 oz').click();
+  await app.button('Done').dblclick();
+  await expect(total(app)).toHaveText('28 oz');
+});
+
+test('a glass tapped right after typing shows in the box too', async ({ app, page }) => {
+  await app.button('Change').click();
+  await page.getByLabel('Last ounces').fill('9');
+  await app.button('16 oz').click();
+  await expect(total(app)).toHaveText('32 oz');
+  await expect(page.getByLabel('Last ounces')).toHaveValue('16');
+});
+
 test('the entry being fixed stays the same one when its time moves it behind another', async ({ app, page }) => {
   await app.button('Add 16 oz').click();
   await app.button('Change').click();
