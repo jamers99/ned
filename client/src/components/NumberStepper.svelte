@@ -23,8 +23,10 @@
   function typed(input: HTMLInputElement) {
     const number = Number.parseFloat(input.value.replace(',', '.'));
     const valid = Number.isFinite(number) && number >= min && number <= 240;
-    // The box shows what was saved: the rounded number, or the one before if this isn't one.
-    input.value = String(valid ? hundredths(number) : value);
+    // The box shows what was saved: the rounded number, or the one before if this isn't one. `held` keeps Svelte
+    // in step with it, so the next change to the value always shows.
+    held = valid ? hundredths(number) : value;
+    input.value = String(held);
     if (valid) onset(hundredths(number));
   }
 

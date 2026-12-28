@@ -29,7 +29,7 @@
   // The entry being fixed stays the same one, even when its new time puts it behind another.
   let fixing = $state<string | null>(null);
   const last = $derived(events.find(e => e.Guid === fixing) ?? water.findLast(e => e.Start <= Date.now()));
-  const changing = $derived(last != null && last.Guid === fixing);
+  const changing = $derived(last?.Guid === fixing);
   let sizing = $state(false);
 
   function finish() {
@@ -77,7 +77,7 @@
         </div>
         <div class="glasses">
           {#each glasses as oz (oz)}
-            <button class="chip" class:on={last.BottleOz === oz} onclick={() => updateEvent(last.Guid, { BottleOz: oz })}>{oz} oz</button>
+            <button class="chip" class:on={last.BottleOz === oz} aria-pressed={last.BottleOz === oz} onclick={() => updateEvent(last.Guid, { BottleOz: oz })}>{oz} oz</button>
           {/each}
         </div>
         <NumberStepper label="Amount" name="Last ounces" unit="oz" value={last.BottleOz ?? 0}
@@ -94,8 +94,9 @@
             <div class="label">Last finished {clockTime(last.Start)}</div>
             <div class="amount serif">{last.BottleOz ?? 0} oz</div>
           </div>
-          <button class="pill" onclick={() => (fixing = last.Guid)}>Change</button>
+          <!-- Change stands where Done does, so a double tap on Done can't undo the entry. -->
           <button class="pill" onclick={() => deleteEvent(last.Guid)}>Undo</button>
+          <button class="pill" onclick={() => (fixing = last.Guid)}>Change</button>
         </div>
       {/if}
     </section>
