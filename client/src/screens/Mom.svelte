@@ -13,8 +13,8 @@
   import { ago, clock as clockTime, startBefore, startOfDay } from '../lib/time.ts';
   import { ounces, waterByDay, waterIn } from '../lib/water.ts';
 
-  // Mom's own tab. Water comes first: one tap logs a bottle, and everything about it is set right here, with no
-  // sheet to open. What she took and what she pumped sit quietly below.
+  // Mom's own tab. Water comes first: one tap logs a finished bottle, and everything about it is set right
+  // here, with no sheet to open. What she took and what she pumped sit quietly below.
   let { events, bottleOz }: { events: BabyEvent[]; bottleOz: number } = $props();
 
   const today = $derived(startOfDay(clock.now));
@@ -23,7 +23,7 @@
   const medicine = $derived(events.filter(e => e.Type === 'Medicine').at(-1));
   const pump = $derived(events.filter(e => e.Type === 'Pump').at(-1));
 
-  // Common glasses, for when a drink wasn't a whole bottle.
+  // Common glasses, for when it wasn't a whole bottle.
   const glasses = [8, 12, 16, 20];
 
   // The entry being fixed stays the same one, even when its new time puts it behind another.
@@ -32,7 +32,7 @@
   const changing = $derived(last != null && last.Guid === fixing);
   let sizing = $state(false);
 
-  function drink() {
+  function finish() {
     const at = Date.now();
     fixing = null;
     void addEvent({ Type: 'Water', Start: at, End: at, BottleOz: bottleOz });
@@ -63,7 +63,7 @@
     <div class="total serif">{ounces(water)} <span>oz</span></div>
   </section>
 
-  <button class="add serif" onclick={drink}>
+  <button class="add serif" onclick={finish}>
     <Icon name="bottle" size={30} width={1.8} />
     Add {bottleOz} oz
   </button>
@@ -72,7 +72,7 @@
     <section class="card last" class:changing>
       {#if changing}
         <div class="row">
-          <span class="drink serif">Change last drink</span>
+          <span class="amount serif">Change last amount</span>
           <button class="pill" onclick={() => (fixing = null)}>Done</button>
         </div>
         <div class="glasses">
@@ -83,16 +83,16 @@
         <NumberStepper label="Amount" name="Last ounces" unit="oz" value={last.BottleOz ?? 0}
           onset={oz => updateEvent(last.Guid, { BottleOz: oz })} />
         <div class="row">
-          <span class="eyebrow">Time</span>
-          <TimeInput class="pill" value={last.Start} onchange={t => setTime(last, t)} label="Last at">
+          <span class="eyebrow">Finished</span>
+          <TimeInput class="pill" value={last.Start} onchange={t => setTime(last, t)} label="Finished at">
             {clockTime(last.Start)} · change
           </TimeInput>
         </div>
       {:else}
         <div class="row">
           <div>
-            <div class="label">Last drink · {clockTime(last.Start)}</div>
-            <div class="drink serif">{last.BottleOz ?? 0} oz</div>
+            <div class="label">Last finished {clockTime(last.Start)}</div>
+            <div class="amount serif">{last.BottleOz ?? 0} oz</div>
           </div>
           <button class="pill" onclick={() => (fixing = last.Guid)}>Change</button>
           <button class="pill" onclick={() => deleteEvent(last.Guid)}>Undo</button>
@@ -161,7 +161,7 @@
   }
 
   .last {
-    padding: 14px 14px 14px 22px;
+    padding: 14px 14px 14px 18px;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -182,7 +182,11 @@
     flex: 1;
   }
 
-  .drink {
+  .row .pill {
+    padding: 0 12px;
+  }
+
+  .amount {
     font-size: 22px;
     font-weight: 600;
   }

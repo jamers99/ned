@@ -10,10 +10,10 @@ test('one tap logs a bottle, and Undo takes it back', async ({ app, page }) => {
   await expect(total(app)).toHaveText('32 oz');
   await app.button('Add 16 oz').click();
   await expect(total(app)).toHaveText('48 oz');
-  await expect(page.getByText('Last drink · 1:00 PM')).toBeVisible();
+  await expect(page.getByText('Last finished 1:00 PM')).toBeVisible();
   await app.button('Undo').click();
   await expect(total(app)).toHaveText('32 oz');
-  await expect(page.getByText('Last drink · 11:20 AM')).toBeVisible();
+  await expect(page.getByText('Last finished 11:20 AM')).toBeVisible();
 });
 
 test('a new bottle size counts from now on, and leaves earlier ones alone', async ({ app, page }) => {
@@ -42,9 +42,9 @@ test('the last one is corrected in place', async ({ app, page }) => {
   await expect(total(app)).toHaveText('44 oz');
   await page.getByLabel('Last ounces').fill('9');
   await page.getByLabel('Last ounces').press('Enter');
-  await app.pickTime('Last at', '12:05');
+  await app.pickTime('Finished at', '12:05');
   await app.button('Done').click();
-  await expect(page.locator('.last')).toContainText('Last drink · 12:05 PM');
+  await expect(page.locator('.last')).toContainText('Last finished 12:05 PM');
   await expect(page.locator('.last')).toContainText('9 oz');
   await expect(total(app)).toHaveText('41 oz');
 });
@@ -52,7 +52,7 @@ test('the last one is corrected in place', async ({ app, page }) => {
 test('the entry being fixed stays the same one when its time moves it behind another', async ({ app, page }) => {
   await app.button('Add 16 oz').click();
   await app.button('Change').click();
-  await app.pickTime('Last at', '10:00');
+  await app.pickTime('Finished at', '10:00');
   await app.button('Amount more').click();
   await expect(total(app)).toHaveText('49 oz');
   await app.button('Day').click();
@@ -131,7 +131,7 @@ test("a pump starts from last time's amount, and Day lists it", async ({ app, pa
 test.describe('a night', () => {
   test.use({ startAt: at(18, '21:00') });
 
-  test("a drink during a waking counts today, and isn't listed as the baby's", async ({ app, page }) => {
+  test("water during a waking counts today, and isn't listed as the baby's", async ({ app, page }) => {
     await app.button('Home').click();
     await app.sleepButton.click();
     await app.wait(60);
