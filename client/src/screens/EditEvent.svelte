@@ -30,7 +30,7 @@
     Sleep: 'Sleep', NightWaking: 'Night waking', Feed: 'Feed', Solids: 'Solids', Note: 'Note', Diaper: 'Diaper',
     Water: 'Water', Pump: 'Pump', Medicine: 'Medicine'
   };
-  const startLabels: Partial<typeof titles> = { Sleep: 'Fell asleep', Diaper: 'Changed', Water: 'Drank', Medicine: 'Taken' };
+  const startLabels: Partial<typeof titles> = { Sleep: 'Fell asleep', Diaper: 'Changed', Water: 'Finished', Medicine: 'Taken' };
   const moods: WakeMood[] = ['Happy', 'Fussy', 'Crying'];
   const sides: Side[] = ['Left', 'Right'];
 
