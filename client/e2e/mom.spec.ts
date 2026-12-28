@@ -10,10 +10,10 @@ test('one tap logs a bottle, and Undo takes it back', async ({ app, page }) => {
   await expect(total(app)).toHaveText('32 oz');
   await app.button('Add 16 oz').click();
   await expect(total(app)).toHaveText('48 oz');
-  await expect(page.getByText('Last at 1:00 PM')).toBeVisible();
+  await expect(page.getByText('Last drink · 1:00 PM')).toBeVisible();
   await app.button('Undo').click();
   await expect(total(app)).toHaveText('32 oz');
-  await expect(page.getByText('Last at 11:20 AM')).toBeVisible();
+  await expect(page.getByText('Last drink · 11:20 AM')).toBeVisible();
 });
 
 test('a new bottle size counts from now on, and leaves earlier ones alone', async ({ app, page }) => {
@@ -36,12 +36,17 @@ test('a new bottle size counts from now on, and leaves earlier ones alone', asyn
 });
 
 test('the last one is corrected in place', async ({ app, page }) => {
+  await app.button('Add 16 oz').click();
   await app.button('Change').click();
-  await page.getByLabel('Last ounces').fill('8');
+  await app.button('12 oz').click();
+  await expect(total(app)).toHaveText('44 oz');
+  await page.getByLabel('Last ounces').fill('9');
   await page.getByLabel('Last ounces').press('Enter');
   await app.pickTime('Last at', '12:05');
-  await expect(page.getByText('Last at 12:05 PM')).toBeVisible();
-  await expect(total(app)).toHaveText('24 oz');
+  await app.button('Done').click();
+  await expect(page.locator('.last')).toContainText('Last drink · 12:05 PM');
+  await expect(page.locator('.last')).toContainText('9 oz');
+  await expect(total(app)).toHaveText('41 oz');
 });
 
 test('the entry being fixed stays the same one when its time moves it behind another', async ({ app, page }) => {
